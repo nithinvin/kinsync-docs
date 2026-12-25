@@ -12,7 +12,7 @@ Each "why" with a lasting trade-off has an ADR in [decisions/](decisions/).
 | Backend language/framework | **Python 3 + FastAPI** | Async, auto-generated OpenAPI docs, Pydantic validation ([ADR-0002](decisions/0002-fastapi-postgresql.md)) |
 | Database | **PostgreSQL** | Relational fit for pairings/alerts/heartbeats; teaches transferable SQL skills |
 | Background scheduling | **APScheduler** (in-process); Celery + Redis considered for a later phase if needed | Drives the dead-man's-switch check |
-| Push notifications | **Firebase Cloud Messaging (HTTP v1 API)** | Used only as a push relay — no Firestore/Auth/Hosting |
+| Push notifications | **Firebase Cloud Messaging (HTTP v1 API)** | Used only as a push relay — no Firestore/Auth/Hosting/Analytics. Project created 2026-12-25; each developer needs `google-services.json` from the Firebase console in kinsync-android `app/` (not in git) |
 | Reverse proxy / TLS | **Caddy** | Automatic HTTPS via Let's Encrypt |
 | DNS | **noip.com** free dynamic DNS hostname `kinsync.ddns.net` | [ADR-0005](decisions/0005-noip-dynamic-dns.md) |
 | Deployment | **Bare-metal systemd services** on Ubuntu 26.04 (Docker considered as a later refinement) | [ADR-0006](decisions/0006-systemd-not-docker.md) |

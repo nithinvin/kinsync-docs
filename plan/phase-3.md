@@ -1,7 +1,7 @@
 # Phase-3 — Baseline, Escalation & Vacation Mode (Review IV)
 
 **Review:** Review IV, guide, 25–29 Jan 2027 (15 marks)
-**Status:** 📝 Plan approved by Nithin on 2026-12-25; P0 done, P1 in progress
+**Status:** 📝 Plan approved by Nithin on 2026-12-25; P0 done; P1 done except for the first nightly backup check; next step P2
 **Owners:** backend — Nithin · Android app — Sri Hasini
 **Demoed commits:** _(fill in at the review)_
 
@@ -63,7 +63,7 @@ Target dates were accepted on 2026-12-25. They leave 24 Jan free before the revi
 | Step | Deliverable(s) | What gets built | How it is checked | Target | Status | Commit |
 |---|---|---|---|---|---|---|
 | P0 | 1 | Contract, data model, flows, acceptance criteria and an ADR for the deadline design in §5; check that the demo phone is still collecting | Team reviews the documents | 28 Dec | ✅ documents approved and demo phone checked 2026-12-25 (§7a) | docs `023a2cc` |
-| P1 | 2 | Deploy current `main`, set up and test-restore backups, create the Firebase project | Runbook checks pass; a nightly backup file exists | 30 Dec | 🟡 deploy, backup and test restore done 2026-12-25; first nightly run and Firebase open | api `fc6100a` |
+| P1 | 2 | Deploy current `main`, set up and test-restore backups, create the Firebase project | Runbook checks pass; a nightly backup file exists | 30 Dec | 🟡 deploy, backup, test restore and Firebase project done 2026-12-25; first nightly run to be confirmed | api `fc6100a` |
 | P2 | 3, 4 | API: Alembic schema, `/devices/register`, `/pair`, `/pair/redeem`, token check | Tests; pairing with `curl` against a local server | 3 Jan | ⏳ | — |
 | P3 | 5 | Android: baseline engine in plain Kotlin, nightly job, "your usual day" shown on the debug screen | Values match a separate count from the phone's database | 6 Jan | ⏳ | — |
 | P4 | 4, 12 | Android: role selection, pairing screens, token storage, new consent text | Two phones pair; an existing Phase-2 install keeps its data and is asked for consent again | 10 Jan | ⏳ | — |
@@ -75,6 +75,19 @@ Target dates were accepted on 2026-12-25. They leave 24 Jan free before the revi
 
 **If time runs short:** drop the Nice items first, then reduce P7's caregiver view to the push and
 one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the tests.
+
+### Where to resume (state on 2026-12-25)
+
+1. **Confirm the first nightly backup** (due 2026-12-26 02:15 UTC, 07:45 IST): a new file in
+   `/var/backups/kinsync` and an empty `backup.log`
+   ([runbook](../runbooks/postgres-backup-restore.md) § B). Then mark P1 as done here, in the
+   roadmap and in [security-privacy.md](../design/security-privacy.md).
+2. **Start P2** in kinsync-api, local work only: Alembic schema from
+   [data-model.md](../design/data-model.md), then registration, tokens and pairing from
+   [api-contract.md](../design/api-contract.md) §4.
+3. **Open on the demo phone** (§7a): Autostart still reads as off, and "last moved" does not update.
+   The first must be solved before P5.
+4. The VM runs api `9e2c0dc`; `fc6100a` (backup script fix) goes out with the P2 deploy.
 
 ## 5. Design notes
 
@@ -122,7 +135,7 @@ Exact rules and numbers: [ADR-0007](../design/decisions/0007-phone-computed-chec
 | Risk | Effect | Action |
 |---|---|---|
 | Collection stops without anyone noticing, as on 7–13 Nov (§7a) | No heartbeat although the elder is well → false alert | Must be solved before P5: allow Autostart on Xiaomi, detect gaps, leave days with gaps out of the baseline |
-| Xiaomi "Autostart" blocks restarts (open since Phase-2) | Heartbeats stop after a reboot or after Android closes the app → false alert | Turn it on now, re-test in P5; add an onboarding hint |
+| Xiaomi "Autostart" blocks restarts (open since Phase-2) | Heartbeats stop after a reboot or after Android closes the app → false alert | Restart after a reboot worked on 2026-12-25; restart after Android closes the app is unproven (§7a). Re-test in P5; add an onboarding hint |
 | Push delayed by battery saving | Late alert in the demo | High-priority FCM message; test on the real caregiver phone in P7 |
 | Little time for a large scope | Must items unfinished | Follow the cut order in §4; review progress on 10 Jan |
 | Firebase credentials leak (public repos) | Others can send pushes | Service-account JSON only on the VM, never in git |
@@ -137,7 +150,16 @@ Exact rules and numbers: [ADR-0007](../design/decisions/0007-phone-computed-chec
   of the start of the gap is not proven.
 - **"Last moved" stopped on 27 October**, one day after a reboot. The sensor is still registered but
   delivers nothing, similar to 2026-10-08. The baseline and the heartbeat do not use movement, so
-  this does not block Phase-3, but the summary screen shows an old time. To be investigated.
+  this does not block Phase-3, but the summary screen shows an old time. Another reboot on
+  2026-12-25 did not bring it back (nothing recorded in the 25 minutes after KinSync started). To
+  be investigated.
+- **Restart test, 2026-12-25:** after a reboot KinSync started by itself about three minutes later
+  through `BootCompletedReceiver`, without being opened, and recorded unlocks and app use again.
+  Shortly before that, HyperOS refused another automatic start (`TIMEZONE_CHANGED`: "process is not
+  permitted to auto start").
+- **Autostart setting:** Nithin reported it as turned on, but the phone still reports the matching
+  permission as `ignore` (`appops get com.kinsync.android`, `MIUIOP(10008)`). Either the switch did
+  not take effect or this value does not show it. Check the switch again.
 - The 03:00 start of the elder's day (ADR-0007) fits the data: unlocks between 00:00 and 03:00 are
   rare on this phone.
 
@@ -145,7 +167,9 @@ Exact rules and numbers: [ADR-0007](../design/decisions/0007-phone-computed-chec
 
 1. Owners and target dates in this plan are accepted.
 2. Caregiver phone for tests and the demo: Nithin's second Android phone.
-3. Nithin creates and owns the Firebase project.
+3. Nithin creates and owns the Firebase project. Done 2026-12-25: Android app `com.kinsync.android`
+   registered; `google-services.json` is in the local kinsync-android `app/` folder and ignored by
+   git. The service-account key is created only in P7.
 4. A vacation can last a few days, set by its start and end date. The relaxed limit within a
    vacation stays at the default of 24 h without activity.
 
@@ -175,6 +199,7 @@ Exact rules and numbers: [ADR-0007](../design/decisions/0007-phone-computed-chec
 | `023a2cc` | 2026-12-25 | P0: API contract, schema, flows, ADR-0007 |
 | `eb29e71` | 2026-12-25 | P1: backup runbook fixes |
 | `3f13df1` | 2026-12-25 | P1: VM commands without a login shell, deploy and demo-phone check recorded |
+| `58722d0` | 2026-12-25 | P1: backup setup recorded |
 
 ### kinsync-api
 | SHA | Date | Summary |

@@ -69,10 +69,10 @@ resort only, and only after the backup in step 2.
 | Symptom | Fix |
 |---|---|
 | No new events after installing an update | Open KinSync once — the update stopped the monitoring service; opening the app restarts it (kinsync-android `cf166db`). The automatic restart (`9e67926`) is blocked on Xiaomi/HyperOS while "Autostart" is off |
-| Monitoring not running after an update or reboot on a Xiaomi phone; logcat shows `process is not permitted to auto start` | **Open (deferred):** HyperOS "Autostart" is off for KinSync. Open the app to restart monitoring; the fix is Settings → Apps → Manage apps → KinSync → Autostart |
+| Monitoring not running after an update or reboot on a Xiaomi phone; logcat shows `process is not permitted to auto start` | **Open:** turn on Settings → Apps → Manage apps → KinSync → Autostart, then open the app once. Check with `adb shell appops get com.kinsync.android`: `MIUIOP(10008): ignore` probably means it is still off. On 2026-12-25 the restart after a reboot worked although this value was `ignore`; restarts after an update or after Android closed the app are not proven. Details: [phase-3 §7a](../plan/phase-3.md) |
 | No new events after a while | OEM battery killer: re-check battery-optimization exemption; some OEMs (Xiaomi, Oppo, Vivo) need "Autostart" enabled too |
 | "Physical activity is not allowed" on the summary or debug screen | Tap "Allow physical activity" → "Allow". If Android no longer shows the dialog, use "Open settings" → Permissions → Physical activity → Allow |
-| "Last moved" never updates although the phone was moved | Seen once on the demo phone (2026-10-08, after the M3 install); it started working after a reboot. Restart the phone, then open KinSync. Later in-place installs (M4, M5) did not need a reboot |
+| "Last moved" never updates although the phone was moved | **Open:** happened on 2026-10-08 (a reboot helped) and again from 2026-10-27 (a reboot on 2026-12-25 did not help). The sensor is registered but sends nothing. Other signals are not affected |
 | "Backend unreachable" | [health-check-failures.md](health-check-failures.md); check phone network |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | Build signed with a different debug key. **Do not uninstall the demo phone's app** — use the shared debug keystore and rebuild |
 | `adb devices` doesn't list the phone | Check `lsusb`: if the phone (and any USB hub it's on) is missing, it's a cable/hub problem — replug, or plug the phone straight into the computer; unlock it and allow USB debugging |
