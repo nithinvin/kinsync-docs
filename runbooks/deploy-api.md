@@ -1,8 +1,8 @@
 # Runbook: Deploy kinsync-api (first install, update, rollback)
 
-**Last verified:** 2026-10-04 read-only — deployed commit `e5f0ca1` (code identical to the
-`review-2` tag `8faf871`, which only changed docs); working tree clean; installed unit file
-identical to `deploy/kinsync-api.service`; remote is HTTPS so `git pull` needs no credentials.
+**Last verified:** 2026-12-25 — section B run on the VM: `e5f0ca1` → `9e2c0dc` (no behaviour or
+package change, so `pip install` was skipped); working tree clean; `/health/db` ok after the
+restart.
 
 ## Purpose / When to use
 - **A.** First install on a fresh VM (after [vm-provisioning-and-hardening.md](vm-provisioning-and-hardening.md)).
@@ -18,7 +18,7 @@ identical to `deploy/kinsync-api.service`; remote is HTTPS so `git pull` needs n
 ```bash
 sudo apt install -y python3-venv python3-pip git
 sudo mkdir -p /opt/kinsync-api && sudo chown kinsync:kinsync /opt/kinsync-api
-sudo -iu kinsync
+sudo -u kinsync -H bash                 # not `sudo -i`: the account has no login shell
 git clone https://github.com/nithinvin/kinsync-api.git /opt/kinsync-api
 cd /opt/kinsync-api
 python3 -m venv .venv
@@ -36,7 +36,7 @@ Then [caddy-and-tls.md](caddy-and-tls.md) and the **Verify** section below.
 ## B. Deploy an update
 ```bash
 ssh <admin-user>@kinsync.ddns.net
-sudo -iu kinsync
+sudo -u kinsync -H bash                 # not `sudo -i`: the account has no login shell
 cd /opt/kinsync-api
 git log -1 --oneline                     # B1: record current commit (rollback target)
 git fetch --tags
@@ -64,7 +64,7 @@ Record the deployed SHA in the phase file's commit log ([../plan/](../plan/)).
 
 ## C. Rollback
 ```bash
-sudo -iu kinsync
+sudo -u kinsync -H bash                 # not `sudo -i`: the account has no login shell
 cd /opt/kinsync-api
 git checkout <previous-sha-or-tag>       # e.g. review-2
 .venv/bin/pip install -r requirements.txt
@@ -75,8 +75,11 @@ sudo systemctl restart kinsync-api.service
 Then run **Verify**.
 
 ## Troubleshooting
+- `This account is currently not available.`: `kinsync` is a service account without a login shell
+  (seen on the VM on 2026-12-25), so `sudo -i` and `su -` fail. Use `sudo -u kinsync -H <command>`.
+  Do not give the account a login shell again.
 - `fatal: detected dubious ownership` when running git as your admin user: the checkout belongs
-  to `kinsync`. Run git as `kinsync` (`sudo -iu kinsync`), or for a read-only peek:
+  to `kinsync`. Run git as `kinsync` (`sudo -u kinsync -H git -C /opt/kinsync-api ...`), or for a read-only peek:
   `git -c safe.directory=/opt/kinsync-api -C /opt/kinsync-api log -1 --oneline`.
 - Service fails to start → `journalctl -u kinsync-api.service -n 100`. A `ValidationError` from
   pydantic means `.env` is missing a required value (`DATABASE_URL`).

@@ -44,7 +44,7 @@ private notes, not in this public repo). KinSync runbooks must not touch them. K
 
 ```bash
 ssh <admin-user>@kinsync.ddns.net      # key-only; password login disabled
-su - kinsync                            # service account that owns /opt/kinsync-api
+sudo -u kinsync -H bash                    # service account that owns /opt/kinsync-api
 ```
 
 `<admin-user>`, `<vm-ip>` and all credentials are **deliberately not written here** — these repos

@@ -62,7 +62,7 @@ Target dates were accepted on 2026-12-25. They leave 24 Jan free before the revi
 
 | Step | Deliverable(s) | What gets built | How it is checked | Target | Status | Commit |
 |---|---|---|---|---|---|---|
-| P0 | 1 | Contract, data model, flows, acceptance criteria and an ADR for the deadline design in §5; check that the demo phone is still collecting | Team reviews the documents | 28 Dec | ✅ documents approved 2026-12-25; demo-phone check still open | docs `023a2cc` |
+| P0 | 1 | Contract, data model, flows, acceptance criteria and an ADR for the deadline design in §5; check that the demo phone is still collecting | Team reviews the documents | 28 Dec | ✅ documents approved and demo phone checked 2026-12-25 (§7a) | docs `023a2cc` |
 | P1 | 2 | Deploy current `main`, set up and test-restore backups, create the Firebase project | Runbook checks pass; a nightly backup file exists | 30 Dec | 🟡 | — |
 | P2 | 3, 4 | API: Alembic schema, `/devices/register`, `/pair`, `/pair/redeem`, token check | Tests; pairing with `curl` against a local server | 3 Jan | ⏳ | — |
 | P3 | 5 | Android: baseline engine in plain Kotlin, nightly job, "your usual day" shown on the debug screen | Values match a separate count from the phone's database | 6 Jan | ⏳ | — |
@@ -121,11 +121,25 @@ Exact rules and numbers: [ADR-0007](../design/decisions/0007-phone-computed-chec
 
 | Risk | Effect | Action |
 |---|---|---|
-| Demo phone stopped collecting since October | No baseline; 7 days of new data needed | Check in P0; restart collection at once |
-| Xiaomi "Autostart" blocks restarts (open since Phase-2) | Heartbeats stop after a reboot → false alert | Turn it on and re-test in P5; add an onboarding hint if needed |
+| Collection stops without anyone noticing, as on 7–13 Nov (§7a) | No heartbeat although the elder is well → false alert | Must be solved before P5: allow Autostart on Xiaomi, detect gaps, leave days with gaps out of the baseline |
+| Xiaomi "Autostart" blocks restarts (open since Phase-2) | Heartbeats stop after a reboot or after Android closes the app → false alert | Turn it on now, re-test in P5; add an onboarding hint |
 | Push delayed by battery saving | Late alert in the demo | High-priority FCM message; test on the real caregiver phone in P7 |
 | Little time for a large scope | Must items unfinished | Follow the cut order in §4; review progress on 10 Jan |
 | Firebase credentials leak (public repos) | Others can send pushes | Service-account JSON only on the VM, never in git |
+
+## 7a. Demo-phone check (2026-12-25)
+
+- KinSync `0.2.0-phase2` is running and collecting; the phone had been up for 60 days. The last 14
+  full days all have unlocks, so the baseline engine (P3) has enough data at once.
+- **Unlock gap, 7 to 13 November:** nothing was recorded for about six days. On 13 November Android
+  closed the app several times because of low memory, and HyperOS last refused an automatic start
+  that day. Most likely the app was closed and could not restart until someone opened it. The cause
+  of the start of the gap is not proven.
+- **"Last moved" stopped on 27 October**, one day after a reboot. The sensor is still registered but
+  delivers nothing, similar to 2026-10-08. The baseline and the heartbeat do not use movement, so
+  this does not block Phase-3, but the summary screen shows an old time. To be investigated.
+- The 03:00 start of the elder's day (ADR-0007) fits the data: unlocks between 00:00 and 03:00 are
+  rare on this phone.
 
 ## 8. Decisions (2026-12-25)
 

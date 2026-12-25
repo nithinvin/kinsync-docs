@@ -30,19 +30,19 @@ Run as the admin user. Every command is shown with what it does.
 ```bash
 # 1. Get deploy/backup.sh onto the VM by updating the app checkout (no code changes in this pull
 #    affect the running API; restart keeps "deployed commit" = repo HEAD).
-sudo -iu kinsync bash -c 'cd /opt/kinsync-api && git status --short && git checkout main && git pull --ff-only && git log -1 --oneline'
+sudo -u kinsync -H bash -c 'cd /opt/kinsync-api && git status --short && git checkout main && git pull --ff-only && git log -1 --oneline'
 sudo systemctl restart kinsync-api.service
 curl -s https://kinsync.ddns.net/health/db          # expect {"status":"ok"}
 
 # 2. Prove peer authentication works for kinsync (read-only query).
-sudo -iu kinsync psql -d kinsync -c 'SELECT current_user;'   # expect: kinsync
+sudo -u kinsync -H psql -d kinsync -c 'SELECT current_user;'   # expect: kinsync
 #    If you see "Peer authentication failed", STOP — pg_hba.conf differs from the default.
 
 # 3. Create the backup directory, owned by kinsync, not world-readable.
 sudo install -d -o kinsync -g kinsync -m 750 /var/backups/kinsync
 
 # 4. Run one backup by hand and look at it.
-sudo -iu kinsync /opt/kinsync-api/deploy/backup.sh
+sudo -u kinsync -H /opt/kinsync-api/deploy/backup.sh
 sudo ls -lh /var/backups/kinsync                     # one non-empty kinsync_YYYYMMDD_HHMMSS.sql.gz
 sudo sh -c 'zcat "$(ls -t /var/backups/kinsync/*.sql.gz | head -1)"' | head -20   # SQL header
 
@@ -73,7 +73,7 @@ sudo cat /var/backups/kinsync/backup.log             # should be empty
 
 ## C. Manual backup (before migrations / risky changes)
 ```bash
-sudo -iu kinsync /opt/kinsync-api/deploy/backup.sh
+sudo -u kinsync -H /opt/kinsync-api/deploy/backup.sh
 ```
 
 ## D. Restore
@@ -100,6 +100,7 @@ sudo -u postgres dropdb kinsync_restore_test
 ## Troubleshooting
 | Symptom | Cause / fix |
 |---|---|
+| `find: Failed to restore initial working directory` | An older `backup.sh` was started from a directory `kinsync` cannot read. The dump is written before this step. Run `cd /` first, then run it again; newer versions change directory themselves |
 | `Peer authentication failed for user "kinsync"` | `pg_hba.conf` lacks `local all all peer`; inspect with `sudo grep -v '^#' /etc/postgresql/18/main/pg_hba.conf` |
 | `pg_dump: error: server version mismatch` | Ubuntu's `pg_wrapper` normally picks the right version; run `/usr/lib/postgresql/18/bin/pg_dump` explicitly |
 | Empty `.sql.gz` (~20 bytes) | `pg_dump` failed — read `backup.log` |

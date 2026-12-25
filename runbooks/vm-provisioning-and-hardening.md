@@ -27,7 +27,7 @@ adduser <admin-user>
 usermod -aG sudo <admin-user>
 rsync --archive --chown=<admin-user>:<admin-user> ~/.ssh /home/<admin-user>
 
-adduser --disabled-password kinsync      # service account that owns /opt/kinsync-api
+adduser --disabled-password --shell /usr/sbin/nologin kinsync   # service account that owns /opt/kinsync-api
 ```
 
 ### 3. SSH: key-only
