@@ -1,6 +1,6 @@
 # KinSync — Requirements Traceability Matrix
 
-**Last updated:** 2026-10-09 (Phase-2 step M5)
+**Last updated:** 2026-12-25 (Review III follow-up: FR-4.7 and FR-8 added)
 
 Maps every requirement → planned phase → implementing module → evidence (tests / commits) →
 status. Update this file whenever a phase's work lands (see [../CLAUDE.md](../CLAUDE.md)).
@@ -24,7 +24,7 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 | FR-2.3 | Coarse motion (Activity Recognition) | 2 | and: `activityrecognition/` (Transition API, receiver), `MonitoringService`, activity permission screen | M4: `ActivityTransitionMapperTest`, `CurrentActivityStatusTest`, `ActivityTransitionRecordDaoTest`, `ActivityRecognitionContentTest`, `MigrationTest` (3 → 4, 1 → 4); and `0d6ccac`; demo-phone walk test passed 2026-10-09 | ✅ |
 | FR-2.4 | Raw events stored only on device | 1 | and: `data/` (Room) | and `64e3b66`; M2 app-usage intervals, Room v2 migration (`MigrationTest`), and `9e67926`; M3 movement times, Room v3, and `a52fddd`; M4 activity transitions, Room v4, and `0d6ccac` | 🟡 (unlocks, app usage, movement, activity; charging and calls are Nice) |
 | FR-2.5 | Transparency log screen | 2 → 4 | and: UI, `summary/`, `timeline/` | Phase-1 debug list; M5 "Your day so far" summary (`UnlockSummaryTest`, `ScreenTimeTest`, `ActivityDurationsTest`, `DailySummaryTest`, `SummaryContentTest`) and `30b3f34`; M6 "My day" timeline (`PhoneSessionsTest`, `ActivityPeriodsTest`, `MovementBurstsTest`, `DayTimelineTest`, `TimelineContentTest`) and `a998296` | ✅ (on-device; family-app view in Phase-4) |
-| FR-2.6 | Pause / travel mode | 4 | and: UI, collector | — | ⏳ |
+| FR-2.6 | Pause collection | 4 | and: UI, collector | — | ⏳ |
 | FR-2.7 | Phone last-moved time (minimal motion check) | 2 | and: `movement/` (significant-motion trigger), `MonitoringService` | M3: `LastMovedStatusTest`, `MovementEventDaoTest`, `MigrationTest` (2 → 3, 1 → 3); and `a52fddd`; demo-phone walk test passed 2026-10-09 | ✅ |
 | FR-2.8 | Charging + call-activity signals | 2 → 3 (moved 2026-10-09) | and: Event Collector | — | ⏳ |
 | FR-3.1 | Rolling 14-day baseline | 3 | and: Baseline Engine | — | ⏳ |
@@ -36,6 +36,7 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 | FR-4.4 | Backend dead-man's switch | 3 | api: Scheduler | — | ⏳ |
 | FR-4.5 | Push to all caregivers | 3 | api: Notification Service (FCM) | — | ⏳ |
 | FR-4.6 | Alert visible until resolved | 3–4 | api: alerts · and: Caregiver UI | — | ⏳ |
+| FR-4.7 | Vacation mode | 3 | and: Baseline Engine, Deviation Detector, UI | — | ⏳ |
 | FR-5.1 | Register push token | 3 | and · api: `/devices/register` | — | ⏳ |
 | FR-5.2 | Minimal-context push | 3 | api: Notification Service | — | ⏳ |
 | FR-5.3 | SMS fallback | later | api | — | ➖ |
@@ -45,6 +46,7 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 | FR-7.1 | Explicit onboarding consent | 1 → 4 | and: `consent/`, onboarding UI | and `64e3b66`; Phase-2 M1: versioned consent listing every signal, re-asked after upgrade (`ConsentStateTest`, `KinSyncDestinationsTest`, `SharedPreferencesConsentManagerTest`, `ConsentScreenTest`), and `137a3fd` | 🟡 (Phase-2 signals covered) |
 | FR-7.2 | Only derived signals leave device | 3 | and: Heartbeat Sync Client · api schema | Design: no raw-activity table ([data-model](../design/data-model.md)) | ⏳ |
 | FR-7.3 | Revoke consent stops & unpairs | 1 → 3 | and: `consent/` · api | and `64e3b66` ("Stop monitoring" stops collection; unpair pending) | 🟡 |
+| FR-8.1–8.4 | Care helper role and daily checklist | 4 | and: UI · api | — | ⏳ |
 
 ## Non-functional requirements
 

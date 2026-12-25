@@ -1,0 +1,155 @@
+# Phase-3 — Baseline, Escalation & Vacation Mode (Review IV)
+
+**Review:** Review IV, guide, 25–29 Jan 2027 (15 marks)
+**Status:** 📝 Plan approved by Nithin on 2026-12-25; implementation not started
+**Owners:** backend — Nithin · Android app — Sri Hasini
+**Demoed commits:** _(fill in at the review)_
+
+## 1. Objective
+
+Show the core promise of KinSync working end to end: the elder's phone learns what a normal day
+looks like, the backend notices when an expected sign of activity does not arrive, and a family
+member's phone gets an alert, **even if the elder's phone is switched off**. Vacation mode keeps a
+planned change of routine from causing false alerts.
+
+Review IV rubric (15 marks): progress towards 50% (3) · core functionality (3) · module
+integration and interface coherence (3) · technical quality (2) · documentation, teamwork and
+next-stage readiness (2) · individual contribution (2). See
+[../idp/guidelines.md](../idp/guidelines.md#4-evaluation-rubrics).
+
+## 2. Deliverables
+
+| # | Priority | Deliverable | Repo | Reqs | Status |
+|---|---|---|---|---|---|
+| 1 | Must | **API contract and data model** for every Phase-3 endpoint, written before the code | docs | — | ⏳ |
+| 2 | Must | **Nightly database backups** and a deployed, current `main` on the VM, before real tables exist | api, docs | — | ⏳ |
+| 3 | Must | **Database schema** (Alembic), **device registration and bearer tokens** | api | NFR-4, FR-5.1 | ⏳ |
+| 4 | Must | **Role selection and pairing**: elder shows a code, caregiver enters it; at most three caregivers | android, api | FR-1.1–FR-1.4 | ⏳ |
+| 5 | Must | **Baseline engine**: rolling 14 days, ready after 7, recomputed nightly, on-device only | android | FR-3 | ⏳ |
+| 6 | Must | **Deviation detector and nudge**: "Everything OK? Tap to confirm", 30-minute grace period | android | FR-4.1–FR-4.3 | ⏳ |
+| 7 | Must | **Heartbeat sync**: only a sign of activity and the next check-in deadline leave the phone | android, api | FR-7.2, NFR-1 | ⏳ |
+| 8 | Must | **Dead-man's switch and push**: scheduler finds missed deadlines, creates one alert, notifies all caregivers through FCM | api | FR-4.4, FR-4.5, FR-5.2, NFR-2 | ⏳ |
+| 9 | Must | **Minimal caregiver view**: receive the push, see open alerts, mark one resolved | android, api | FR-4.6, FR-6.3 | ⏳ |
+| 10 | Must | **Vacation mode**: start and end date, relaxed check, days left out of the baseline (Review III observation 3) | android | FR-4.7 (new) | ⏳ |
+| 11 | Must | **Withdrawing consent** also unpairs and cancels the deadline, so it cannot cause an alert | android, api | FR-7.3 | ⏳ |
+| 12 | Must | Consent text updated: what is now sent to the backend; everyone is asked again | android | FR-7.1 | ⏳ |
+| 13 | Must | Tests for all of the above, and a recorded end-to-end escalation test | android, api | — | ⏳ |
+| 14 | Nice | 30-day retention for raw events (Phase-2 N3) | android | NFR-1 | ⏳ |
+| 15 | Nice | Battery measurement over 24 h (Phase-2 N4) | android, docs | NFR-3 | ⏳ |
+| 16 | Nice | Charging events (Phase-2 N1) | android | FR-2.8 | ⏳ |
+| 17 | Nice | Call activity (Phase-2 N2) | android | FR-2.8 | ⏳ |
+
+**Must** = needed for the Review IV demo. **Nice** = only after every Must step works; whatever is
+not reached moves to Phase-4. Phase-2 N5 (API draft) is now deliverable 1.
+
+## 3. Out of scope
+
+| Item | Where it goes |
+|---|---|
+| Care helper role: daily medicine / water / meals checklist (FR-8, Review III observation 2) | Phase-4; present the idea at Review IV |
+| Neck strain and eye strain (Review III observation 1) | Not planned; discuss with the guide at Review IV, then decide |
+| Full caregiver dashboard: status and trend (FR-6.1, FR-6.2) | Phase-4 |
+| Elder views and revokes single caregivers (FR-1.5) | Phase-4; withdrawing consent removes all of them in Phase-3 |
+| General pause of collection (FR-2.6) | Phase-4 |
+| SMS fallback (FR-5.3) | Later |
+
+## 4. Implementation steps
+
+Same workflow as Phase-2: implement → user reviews the diff → user tests on the phone → user
+approves → commit and push → next step. Every change on the VM needs separate approval.
+
+Target dates were accepted on 2026-12-25. They leave 24 Jan free before the review week.
+
+| Step | Deliverable(s) | What gets built | How it is checked | Target | Status | Commit |
+|---|---|---|---|---|---|---|
+| P0 | 1 | Contract, data model, flows, acceptance criteria and an ADR for the deadline design in §5; check that the demo phone is still collecting | Team reviews the documents | 28 Dec | ⏳ | — |
+| P1 | 2 | Deploy current `main`, set up and test-restore backups, create the Firebase project | Runbook checks pass; a nightly backup file exists | 30 Dec | ⏳ | — |
+| P2 | 3, 4 | API: Alembic schema, `/devices/register`, `/pair`, `/pair/redeem`, token check | Tests; pairing with `curl` against a local server | 3 Jan | ⏳ | — |
+| P3 | 5 | Android: baseline engine in plain Kotlin, nightly job, "your usual day" shown on the debug screen | Values match a separate count from the phone's database | 6 Jan | ⏳ | — |
+| P4 | 4, 12 | Android: role selection, pairing screens, token storage, new consent text | Two phones pair; an existing Phase-2 install keeps its data and is asked for consent again | 10 Jan | ⏳ | — |
+| P5 | 7, 11 | API `/heartbeat` and unpairing; Android sync client with retry, consent withdrawal | Deadline on the server moves after phone use; none remains after withdrawal | 13 Jan | ⏳ | — |
+| P6 | 6 | Android: deviation check, nudge notification, grace period | Shortened test window: nudge appears; a tap sends a heartbeat | 15 Jan | ⏳ | — |
+| P7 | 8, 9 | API scheduler, FCM, `/alerts`; Android caregiver push and alert list | Elder phone switched off → caregiver phone gets exactly one alert → resolved | 19 Jan | ⏳ | — |
+| P8 | 10 | Android vacation mode: dates, relaxed deadline, baseline exclusion, automatic end | A late first unlock raises no alert during vacation; 24 h of silence still does | 21 Jan | ⏳ | — |
+| P9 | 13 | Full run-through, demo script, feature map for Review IV, trackers, tag `review-4` in both code repos | End-to-end test recorded with times | 23 Jan | ⏳ | — |
+
+**If time runs short:** drop the Nice items first, then reduce P7's caregiver view to the push and
+one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the tests.
+
+## 5. Design notes (to settle in P0)
+
+- **A heartbeat means a person was active, not that the phone is on.** It is sent after an unlock
+  or a tap on the nudge. A background job must never send one by itself, otherwise a charging phone
+  would hide an emergency.
+- **The phone sends the next deadline.** Each heartbeat carries the time by which the next sign of
+  activity is expected, in UTC. The backend only checks whether that time has passed without a newer
+  heartbeat. This works when the phone is off, and it avoids time-zone rules on the server.
+  The deadline is the end of the expected window plus the grace period plus a small allowance for
+  delayed network delivery. This refines the `expected_window_start` / `expected_window_end`
+  columns in [data-model.md](../design/data-model.md).
+- **Vacation mode needs no vacation data on the backend.** During a vacation the phone sends a
+  relaxed deadline (default: 24 h after the last activity, plus grace and allowance). The backend
+  does not learn that the elder is away, which would be sensitive information. Starting vacation
+  mode sends a new deadline at once; if the phone is offline, the app must say that the change has
+  not reached the server yet.
+- **Vacation and the baseline:** vacation days are marked and skipped, so the 14-day window uses the
+  latest 14 normal days. The mode ends by itself on the end date and the earlier baseline applies
+  again. An elder who forgets to switch it on is still protected by the nudge.
+- **No baseline yet:** with fewer than 7 days of data no deadline is sent and no alert can happen.
+  The app must show clearly that protection has not started.
+- **One alert per missed deadline**, also after a restart of the service. The scheduler runs inside
+  the API process, so the service must keep running with a single worker.
+- **Offline phone:** a phone without network looks the same as an emergency to the backend. The alert
+  text should say "no sign of activity received", not that something has happened.
+- **Pairing codes** are short, so attempts must be rate-limited and codes must work once only.
+  Tokens are stored as hashes on the backend.
+- **Test settings** for short windows must exist only in debug builds and local configuration.
+
+## 6. Suggested Review IV demo
+
+1. Follow-up on the three Review III observations; agree on neck and eye strain, show the care
+   helper idea.
+2. "Your usual day" computed from the demo phone's own history.
+3. Pair a second phone with a code.
+4. Nudge appears after a (shortened) missed window; tapping it keeps everything normal.
+5. Switch the elder's phone off → the caregiver's phone gets the alert → resolve it.
+6. Turn on vacation mode and repeat a late start: no alert.
+7. Show the backend tables: no raw activity stored.
+
+## 7. Risks
+
+| Risk | Effect | Action |
+|---|---|---|
+| Demo phone stopped collecting since October | No baseline; 7 days of new data needed | Check in P0; restart collection at once |
+| Xiaomi "Autostart" blocks restarts (open since Phase-2) | Heartbeats stop after a reboot → false alert | Turn it on and re-test in P5; add an onboarding hint if needed |
+| Push delayed by battery saving | Late alert in the demo | High-priority FCM message; test on the real caregiver phone in P7 |
+| Little time for a large scope | Must items unfinished | Follow the cut order in §4; review progress on 10 Jan |
+| Firebase credentials leak (public repos) | Others can send pushes | Service-account JSON only on the VM, never in git |
+
+## 8. Decisions (2026-12-25)
+
+1. Owners and target dates in this plan are accepted.
+2. Caregiver phone for tests and the demo: Nithin's second Android phone.
+3. Nithin creates and owns the Firebase project.
+4. A vacation can last a few days, set by its start and end date. The relaxed limit within a
+   vacation stays at the default of 24 h without activity.
+
+## 9. Definition of Done
+
+- [ ] All Must deliverables done and tested on two real phones
+- [ ] Escalation shown with the elder's phone switched off
+- [ ] Backups running and one restore tested before the first migration on the VM
+- [ ] Each Review III observation has a recorded response in [review-3.md](../idp/reviews/review-3.md)
+- [ ] API contract agrees with the live OpenAPI schema
+- [ ] [traceability.md](../specs/traceability.md) and [roadmap.md](roadmap.md) updated with SHAs
+- [ ] Both code repos tagged `review-4` at the demoed commits
+
+## 10. Deviations from plan
+
+| Planned | Now | Why |
+|---|---|---|
+| Travel mode in Phase-4 as part of pausing collection (FR-2.6) | Vacation mode in Phase-3 as its own requirement (FR-4.7); collection continues | Review III observation 3; it belongs with the baseline and the missed-heartbeat check |
+
+## 11. Commit log
+
+_(Add rows per repo as work lands.)_

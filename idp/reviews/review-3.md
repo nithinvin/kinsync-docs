@@ -17,9 +17,9 @@
 ## Feedback / observations received
 | # | Observation | From | Our response / action | Tracked in | Status |
 |---|---|---|---|---|---|
-| 1 | Implement neck-strain and eye-strain detection, measured from the viewing angle and distance of the phone | Guide | Scope decision pending. Proposal (*team to confirm*): neck strain as an optional estimate from the phone's tilt; eye distance not planned, because it needs the front camera and we answered [Review I](review-1.md) observation 2 with "no cameras" | Not yet planned | ⏳ |
-| 2 | Add a caretaker role to the app: a person who looks after the elder's medicine, water, food and nutrition | Guide | Scope decision pending. Proposal (*team to confirm*): a small daily care checklist (medicine, water, meals) in the caregiver app; no nutrition analysis or medical advice | Not yet planned; related: FR-1.1, FR-6 | ⏳ |
-| 3 | Add a vacation mode, because the elder's patterns are different then and must not cause false alerts | Guide | Partly covered by the planned pause / travel mode (FR-2.6, Phase 4). Proposal (*team to confirm*): move it to Phase 3 and define how it affects the baseline and the backend's missed-heartbeat check | [FR-2.6](../../specs/requirements.md), [roadmap](../../plan/roadmap.md) | ⏳ |
+| 1 | Implement neck-strain and eye-strain detection, measured from the viewing angle and distance of the phone | Guide | Not planned yet. We will discuss it with the guide at Review IV and then decide. Points to raise: phone tilt gives only a rough neck estimate, and eye distance needs the front camera, while we answered [Review I](review-1.md) observation 2 with "no cameras" | [phase-3](../../plan/phase-3.md) §3, §6 | ⏳ |
+| 2 | Add a caretaker role to the app: a person who looks after the elder's medicine, water, food and nutrition | Guide | Accepted in a smaller version (2026-12-25), named **care helper**: a daily medicine / water / meals checklist in Phase 4; no nutrition analysis or medical advice | [FR-8](../../specs/requirements.md), [roadmap](../../plan/roadmap.md) | ⏳ |
+| 3 | Add a vacation mode, because the elder's patterns are different then and must not cause false alerts | Guide | Accepted for Phase 3 (2026-12-25): relaxed check during the vacation, and those days are left out of the baseline | [phase-3](../../plan/phase-3.md) #10, [FR-4.7](../../specs/requirements.md) | ⏳ |
 
 ## Individual contributions this review
 | Member | Work done |

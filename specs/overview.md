@@ -67,6 +67,7 @@ content, and continuous location are never transmitted.
 |---|---|
 | **Elder** | The person being passively monitored. Primary user of the "Elder" mode of the app. |
 | **Caregiver / Family member** | One or more people who receive alerts and monitor status. Primary user of the "Caregiver" mode of the app. |
+| **Care helper** | A person who looks after the elder's medicine, water and meals and ticks off a daily checklist (planned for Phase 4, FR-8). |
 | **Project guide / review panel** | Evaluates the project against this spec and the review timeline. |
 
 ## 7. Representative User Stories
@@ -75,8 +76,8 @@ content, and continuous location are never transmitted.
   remember to check in, so that help can be found even if I can't ask for it myself.
 - As an **elder**, I want to see exactly what the app is tracking about me, so I can trust it
   isn't spying on me.
-- As an **elder**, I want to pause monitoring when I'm traveling, so I don't get flagged for a
-  change in routine I already know about.
+- As an **elder**, I want to turn on a vacation mode when I'm traveling, so I don't get flagged
+  for a change in routine I already know about.
 - As a **caregiver**, I want to be notified quickly if my parent's normal routine is disrupted, so
   I can check on them without having to call every day.
 - As a **caregiver**, I want alerts to be rare and meaningful, so I don't start ignoring them.
@@ -100,4 +101,5 @@ content, and continuous location are never transmitted.
 | **Escalation** | The process of notifying caregivers after a deviation has gone unacknowledged past the grace period. |
 | **Pairing code** | A short-lived code used to link a caregiver's app to an elder's profile. |
 | **Dead-man's switch** | A safety pattern where the *absence* of an expected signal (not the presence of an explicit alarm) triggers a response. |
+| **Vacation mode** | A period with a start and end date in which a relaxed check replaces the usual check-in window and days are left out of the baseline. |
 | **Grace period** | The window given to the elder to acknowledge a nudge before escalation proceeds. |

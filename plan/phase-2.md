@@ -1,7 +1,7 @@
 # Phase-2 — On-device Data Collection & Visualisation (Review III)
 
 **Review:** Review III, guide, 12–16 Oct 2026 (10 marks)
-**Status:** 🟡 Built, review pending — re-scoped 2026-10-04 after Review II feedback; scope and
+**Status:** ✅ Done, reviewed at Review III — re-scoped 2026-10-04 after Review II feedback; scope and
 the Must / Nice split approved by Nithin and Sri Hasini on 2026-10-08. Every Must step (M0–M7)
 is done and tested on the demo phone. On 2026-10-09 the team decided to stop Phase-2 there: the
 Nice steps (N1–N5) move to Phase-3, after Review III ([§10](#10-implementation-steps)).

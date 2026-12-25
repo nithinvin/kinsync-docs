@@ -23,7 +23,7 @@ Requirement IDs (FR-x.y, NFR-x) are stable. Never renumber; mark retired IDs as 
 - **FR-2.3** The app shall capture coarse movement state (still / walking / in-vehicle) via the Activity Recognition API, without ever accessing raw GPS coordinates.
 - **FR-2.4** All raw collected events shall be stored only in a local on-device database; raw events must never be transmitted off-device.
 - **FR-2.5** The elder shall be able to view a plain-language log of what has been collected (transparency screen).
-- **FR-2.6** The elder shall be able to pause/snooze collection for a defined period (e.g., a "traveling" mode).
+- **FR-2.6** The elder shall be able to pause/snooze collection for a defined period. Travel is covered by vacation mode (FR-4.7), which does not stop collection.
 - **FR-2.7** *(Added 2026-10-04 — Review II follow-up)* The app shall record when the phone was **last moved**, using a minimally invasive motion check (e.g. the significant-motion sensor rather than continuous accelerometer sampling). Only the motion timestamps are stored, on-device; raw sensor samples are not kept. No step counting. This is **not** fall detection (see non-goals).
 - **FR-2.8** *(Added 2026-10-04 — Review II follow-up)* The app shall record additional passive signals on-device — charging / plug-in events and call activity (counts and times only, no numbers or contacts) — subject to the elder's consent and the required Android permissions.
 
@@ -39,6 +39,7 @@ Requirement IDs (FR-x.y, NFR-x) are stable. Never renumber; mark retired IDs as 
 - **FR-4.4** The backend scheduler shall independently track each elder's expected check-in window (from a derived summary only) and shall trigger escalation if no heartbeat/acknowledgement is received within that window — **even if the device is offline, powered off, or unresponsive.**
 - **FR-4.5** Escalation shall notify all linked caregivers via push notification (SMS fallback optional, later phase).
 - **FR-4.6** An escalated alert shall remain visible to caregivers until explicitly marked resolved.
+- **FR-4.7** *(Added 2026-12-25 — Review III follow-up)* The elder shall be able to turn on a **vacation mode** with a start and end date. While it is on, the usual check-in window is replaced by a relaxed limit (default 24 hours without activity), and those days are left out of the baseline. It ends automatically on the end date.
 
 ### FR-5 — Notifications
 - **FR-5.1** The caregiver app shall register a push-notification device token with the backend.
@@ -54,6 +55,12 @@ Requirement IDs (FR-x.y, NFR-x) are stable. Never renumber; mark retired IDs as 
 - **FR-7.1** An elder must explicitly grant onboarding consent describing what is collected before the app begins collection.
 - **FR-7.2** Only derived signals (a heartbeat and an expected check-in window) leave the elder's device; raw activity logs never leave the device.
 - **FR-7.3** An elder can revoke consent at any time, which stops collection and unpairs all caregivers.
+
+### FR-8 — Care Helper *(Added 2026-12-25 — Review III follow-up)*
+- **FR-8.1** The app shall support a *Care helper* role, linked to an elder by pairing code, for a person who looks after the elder's daily care.
+- **FR-8.2** A care helper shall be able to tick off a small daily checklist: medicine, water and meals.
+- **FR-8.3** Linked caregivers shall be able to see which checklist items are done or missed for the day.
+- **FR-8.4** The checklist requires the elder's consent, because it stores care information on the backend. It shall give no nutrition analysis, dosage advice or medical advice.
 
 ## 2. Non-Functional Requirements
 

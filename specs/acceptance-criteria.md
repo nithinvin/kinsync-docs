@@ -31,3 +31,11 @@ Written as Given/When/Then so each one maps to a test (see [traceability.md](tra
 ## AC-5 Consent revocation (FR-7.3)
 - *Given* an elder revokes consent, *when* the revocation is confirmed, *then* all local collection
   shall stop immediately and all caregiver pairings shall be removed.
+
+## AC-6 Vacation mode (FR-4.7)
+- *Given* vacation mode is on, *when* the elder's usual check-in window passes without activity but
+  the relaxed limit has not, *then* no nudge and no alert shall be sent.
+- *Given* vacation mode is on, *when* no activity is received within the relaxed limit and grace
+  period, *then* all linked caregivers shall be notified.
+- *Given* a vacation has ended, *when* the baseline is next computed, *then* the vacation days shall
+  not be part of it and the usual check-in window shall apply again.
