@@ -41,7 +41,7 @@ of done, deviations, commit log.
 
 | Item | Status | Detail |
 |---|---|---|
-| Nightly PostgreSQL backups (peer auth) on the VM | ⏳ **Postponed** (decided 2026-10-04) — must be in place before Phase-3 creates real tables | [runbook](../runbooks/postgres-backup-restore.md) § A |
+| Nightly PostgreSQL backups (peer auth) on the VM | 🟡 Set up 2026-12-25, manual backup and test restore passed; first nightly run to be confirmed | [runbook](../runbooks/postgres-backup-restore.md) § A |
 | Deploy kinsync-api `main` to the VM | ✅ 2026-12-25: VM runs `9e2c0dc` | [deploy runbook](../runbooks/deploy-api.md) § B |
 | Configure ktlint + detekt in kinsync-android | ⏳ Deferred until needed | kinsync-android `CONSTITUTION.md` §II |
 | Continuous integration (GitHub Actions) | ➖ Not planned — team decision 2026-10-04; run quality gates locally before pushing | [common principles § 6](../engineering/common-principles.md#6-git-workflow) |

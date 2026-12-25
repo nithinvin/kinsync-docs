@@ -63,7 +63,7 @@ Target dates were accepted on 2026-12-25. They leave 24 Jan free before the revi
 | Step | Deliverable(s) | What gets built | How it is checked | Target | Status | Commit |
 |---|---|---|---|---|---|---|
 | P0 | 1 | Contract, data model, flows, acceptance criteria and an ADR for the deadline design in §5; check that the demo phone is still collecting | Team reviews the documents | 28 Dec | ✅ documents approved and demo phone checked 2026-12-25 (§7a) | docs `023a2cc` |
-| P1 | 2 | Deploy current `main`, set up and test-restore backups, create the Firebase project | Runbook checks pass; a nightly backup file exists | 30 Dec | 🟡 | — |
+| P1 | 2 | Deploy current `main`, set up and test-restore backups, create the Firebase project | Runbook checks pass; a nightly backup file exists | 30 Dec | 🟡 deploy, backup and test restore done 2026-12-25; first nightly run and Firebase open | api `fc6100a` |
 | P2 | 3, 4 | API: Alembic schema, `/devices/register`, `/pair`, `/pair/redeem`, token check | Tests; pairing with `curl` against a local server | 3 Jan | ⏳ | — |
 | P3 | 5 | Android: baseline engine in plain Kotlin, nightly job, "your usual day" shown on the debug screen | Values match a separate count from the phone's database | 6 Jan | ⏳ | — |
 | P4 | 4, 12 | Android: role selection, pairing screens, token storage, new consent text | Two phones pair; an existing Phase-2 install keeps its data and is asked for consent again | 10 Jan | ⏳ | — |
@@ -173,3 +173,16 @@ Exact rules and numbers: [ADR-0007](../design/decisions/0007-phone-computed-chec
 | `94d3d00` | 2026-12-25 | Review III feedback recorded |
 | `381b6c0` | 2026-12-25 | Phase-3 plan; FR-4.7 and FR-8 added |
 | `023a2cc` | 2026-12-25 | P0: API contract, schema, flows, ADR-0007 |
+| `eb29e71` | 2026-12-25 | P1: backup runbook fixes |
+| `3f13df1` | 2026-12-25 | P1: VM commands without a login shell, deploy and demo-phone check recorded |
+
+### kinsync-api
+| SHA | Date | Summary |
+|---|---|---|
+| `9e2c0dc` | 2026-12-25 | P1: ignore Firebase service-account keys (deployed to the VM) |
+| `fc6100a` | 2026-12-25 | P1: `backup.sh` runs from any directory (not yet deployed) |
+
+### kinsync-android
+| SHA | Date | Summary |
+|---|---|---|
+| `ddda215` | 2026-12-25 | P1: ignore the Firebase client config file |

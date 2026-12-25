@@ -50,7 +50,7 @@
 | Pairing codes: 10 minutes, one use, same answer for wrong and expired codes | ⏳ Phase-3 |
 | Alerts readable only by linked caregivers (`404` otherwise) | ⏳ Phase-3 |
 | FCM service-account JSON only on the VM (mode 600), never in git | ⏳ Phase-3 |
-| Nightly `pg_dump` backups (peer auth, no stored password) + tested restore | ❌ not set up yet — [runbook](../runbooks/postgres-backup-restore.md) |
+| Nightly `pg_dump` backups (peer auth, no stored password) + tested restore | 🟡 set up 2026-12-25, first nightly run to be confirmed — [runbook](../runbooks/postgres-backup-restore.md) |
 
 ## 4. Public repositories
 

@@ -1,8 +1,9 @@
 # Runbook: PostgreSQL backup and restore
 
-**Last verified:** 2026-10-04 (read-only audit) — **no backups were configured on the VM**:
-`/var/backups/kinsync` did not exist and no `backup.sh` was installed. Setup below not yet run — **postponed by team decision (2026-10-04)**; tracked in
-[roadmap § Ops backlog](../plan/roadmap.md#3-ops-backlog-not-tied-to-a-review). Do it before Phase-3 creates real tables.
+**Last verified:** 2026-12-25 — section A run on the VM: manual backup works, nightly job added to
+`kinsync`'s crontab (02:15 server time, UTC); test restore (section E) passed. The database has no
+tables yet, so repeat the test restore after the first Phase-3 migration. First nightly run: not
+yet confirmed.
 
 ## Purpose / When to use
 - One-time setup of nightly backups (section A — still to do).
