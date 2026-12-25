@@ -1,7 +1,7 @@
 # Review III — Phase 2: on-device data collection and visualisation
 
 - **Date held:** within the 12–16 Oct 2026 window _(exact date: fill in after the review)_
-- **Evaluator:** Panel constituted by the School
+- **Evaluator:** Guide
 - **Marks:** _(fill in if disclosed)_ / 10
 - **Phase demoed:** [phase-2](../../plan/phase-2.md)
 - **Commits demoed:** kinsync-android `84af3ea` (tag `review-3`) · kinsync-api not changed for this phase (the server runs `e5f0ca1`; `main` at `fa10064` adds only docs and deploy files)
@@ -17,7 +17,9 @@
 ## Feedback / observations received
 | # | Observation | From | Our response / action | Tracked in | Status |
 |---|---|---|---|---|---|
-| 1 | _(fill in after the review)_ | | | | ⏳ |
+| 1 | Implement neck-strain and eye-strain detection, measured from the viewing angle and distance of the phone | Guide | Scope decision pending. Proposal (*team to confirm*): neck strain as an optional estimate from the phone's tilt; eye distance not planned, because it needs the front camera and we answered [Review I](review-1.md) observation 2 with "no cameras" | Not yet planned | ⏳ |
+| 2 | Add a caretaker role to the app: a person who looks after the elder's medicine, water, food and nutrition | Guide | Scope decision pending. Proposal (*team to confirm*): a small daily care checklist (medicine, water, meals) in the caregiver app; no nutrition analysis or medical advice | Not yet planned; related: FR-1.1, FR-6 | ⏳ |
+| 3 | Add a vacation mode, because the elder's patterns are different then and must not cause false alerts | Guide | Partly covered by the planned pause / travel mode (FR-2.6, Phase 4). Proposal (*team to confirm*): move it to Phase 3 and define how it affects the baseline and the backend's missed-heartbeat check | [FR-2.6](../../specs/requirements.md), [roadmap](../../plan/roadmap.md) | ⏳ |
 
 ## Individual contributions this review
 | Member | Work done |
