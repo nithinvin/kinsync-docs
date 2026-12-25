@@ -30,7 +30,7 @@ Run as the admin user. Every command is shown with what it does.
 ```bash
 # 1. Get deploy/backup.sh onto the VM by updating the app checkout (no code changes in this pull
 #    affect the running API; restart keeps "deployed commit" = repo HEAD).
-sudo -iu kinsync bash -c 'cd /opt/kinsync-api && git status --short && git pull --ff-only && git log -1 --oneline'
+sudo -iu kinsync bash -c 'cd /opt/kinsync-api && git status --short && git checkout main && git pull --ff-only && git log -1 --oneline'
 sudo systemctl restart kinsync-api.service
 curl -s https://kinsync.ddns.net/health/db          # expect {"status":"ok"}
 
@@ -44,7 +44,7 @@ sudo install -d -o kinsync -g kinsync -m 750 /var/backups/kinsync
 # 4. Run one backup by hand and look at it.
 sudo -iu kinsync /opt/kinsync-api/deploy/backup.sh
 sudo ls -lh /var/backups/kinsync                     # one non-empty kinsync_YYYYMMDD_HHMMSS.sql.gz
-sudo zcat "$(sudo ls -t /var/backups/kinsync/*.sql.gz | head -1)" | head -20   # SQL header
+sudo sh -c 'zcat "$(ls -t /var/backups/kinsync/*.sql.gz | head -1)"' | head -20   # SQL header
 
 # 5. Schedule it nightly at 02:15 (server time) in kinsync's crontab, keeping any existing lines.
 ( sudo crontab -u kinsync -l 2>/dev/null; \
@@ -88,9 +88,11 @@ curl -s https://kinsync.ddns.net/health/db
 ```
 
 ## E. Test restore (once per phase — proves backups are usable)
+The file name pattern is expanded inside `sudo sh -c`, because the admin user cannot read the
+backup directory (mode 750). Before the Phase-3 tables exist, `\dt` reports that there are no tables.
 ```bash
 sudo -u postgres createdb -O kinsync kinsync_restore_test
-sudo zcat "$(sudo ls -t /var/backups/kinsync/*.sql.gz | head -1)" | sudo -u kinsync psql -d kinsync_restore_test
+sudo sh -c 'zcat "$(ls -t /var/backups/kinsync/*.sql.gz | head -1)"' | sudo -u kinsync psql -d kinsync_restore_test
 sudo -u kinsync psql -d kinsync_restore_test -c '\dt'
 sudo -u postgres dropdb kinsync_restore_test
 ```
@@ -101,7 +103,7 @@ sudo -u postgres dropdb kinsync_restore_test
 | `Peer authentication failed for user "kinsync"` | `pg_hba.conf` lacks `local all all peer`; inspect with `sudo grep -v '^#' /etc/postgresql/18/main/pg_hba.conf` |
 | `pg_dump: error: server version mismatch` | Ubuntu's `pg_wrapper` normally picks the right version; run `/usr/lib/postgresql/18/bin/pg_dump` explicitly |
 | Empty `.sql.gz` (~20 bytes) | `pg_dump` failed — read `backup.log` |
-| Phase-1: dump is tiny | Expected — no tables until Phase-2 migrations |
+| Phase-1: dump is tiny | Expected — no tables until Phase-3 migrations |
 
 Backups live on the same VM: if the VM is lost, so are they. Once real pilot data exists
 (Phase-4), copy backups off-box or enable Hetzner snapshots.
