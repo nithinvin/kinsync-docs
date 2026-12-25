@@ -1,6 +1,6 @@
 # KinSync — Key Flows
 
-**Version:** 0.1 (content as presented at Review 2; reorganized 2026-10-04)
+**Version:** 0.2 (pairing, escalation and alert flows updated for Phase-3, 2026-12-25)
 
 ## 1. Pairing (FR-1, Phase-3)
 
@@ -10,53 +10,118 @@ sequenceDiagram
     participant A as API (FastAPI)
     participant C as Caregiver App
 
-    E->>A: POST /pair (request code)
+    E->>A: POST /devices/register {role: elder}
+    A-->>E: device token
+    C->>A: POST /devices/register {role: caregiver, fcm_token}
+    A-->>C: device token
+    E->>A: POST /pair
     A-->>E: 6-digit pairing code (expires in 10 min)
+    Note over E,C: Elder reads the code to the caregiver
     C->>A: POST /pair/redeem {code}
-    A->>A: Validate code, create pairing record
-    A-->>C: Pairing confirmed + elder profile
-    A-->>E: Notify: caregiver linked
+    A->>A: Check code and limit of three, create pairing, delete code
+    A-->>C: Pairing confirmed + elder's name
+    E->>A: GET /pairings (while the code screen is open)
+    A-->>E: Linked caregivers
 ```
 
 ## 2. Heartbeat & Dead-Man's-Switch Escalation (FR-4, Phase-3)
 
+Deadline rules: [ADR-0007](decisions/0007-phone-computed-check-in-deadline.md).
+
 ```mermaid
 sequenceDiagram
-    participant D as Deviation Detector (phone)
+    participant D as Elder App
     participant A as API
-    participant S as Scheduler
+    participant S as Scheduler (in the API process)
     participant F as FCM
     participant C as Caregiver App
 
-    D->>A: POST /heartbeat {timestamp, expected_window}
-    A->>A: Store heartbeat
-    loop every N minutes
-        S->>A: Check all elders' last heartbeat vs. expected window
-        alt within window
-            S-->>S: No action
-        else window missed
-            S->>A: Create alert (status = pending)
-            S->>F: Send push (escalation)
-            F->>C: Push notification
-            C->>A: GET /alerts/{id}
-            A-->>C: Alert detail
-            C->>A: POST /alerts/{id}/acknowledge
-        end
+    D->>D: First unlock of the day, work out next deadline
+    D->>A: POST /heartbeat {sequence, next_deadline_at}
+    A->>A: Replace the stored deadline
+    opt next window ends without activity
+        D->>D: Nudge "Everything OK? Tap to confirm"
+        Note over D: A tap or an unlock within 30 min sends a heartbeat
     end
+    loop every minute
+        S->>S: Find deadlines that have passed
+        opt deadline passed and no alert for it yet
+            S->>S: Create alert (status = open)
+            S->>F: Push to each linked caregiver
+            F->>C: Push notification
+        end
+        S->>F: Try failed pushes again
+    end
+    C->>A: GET /alerts/{id}
+    A-->>C: Alert detail
+    C->>A: POST /alerts/{id}/acknowledge
 ```
+
+- The scheduler waits 15 minutes after a service start before creating alerts, so phones can deliver
+  heartbeats that failed while the backend was down. After a longer outage a false alert is still
+  possible.
+- A push is tried at most 10 times, with growing pauses. A token that FCM reports as unregistered is
+  deleted. The alert is always visible in the caregiver app, even if the push fails.
 
 ## 3. Alert Lifecycle
 
+The nudge happens only on the phone; the backend does not know about it.
+
 ```mermaid
 stateDiagram-v2
-    [*] --> Normal
-    Normal --> NudgeSent: check-in window missed
-    NudgeSent --> Normal: elder acknowledges nudge
-    NudgeSent --> Escalated: grace period expires
-    Escalated --> FamilyNotified: push sent
-    FamilyNotified --> Resolved: caregiver acknowledges
-    Resolved --> Normal: next day's baseline check resets
+    state "On the elder's phone" as Phone {
+        [*] --> Normal
+        Normal --> NudgeShown: window ends without activity
+        NudgeShown --> Normal: tap or unlock
+        NudgeShown --> Missed: 30 min grace period ends
+        Missed --> Normal: any later activity
+    }
+    state "On the backend" as Backend {
+        [*] --> Waiting
+        Waiting --> Waiting: heartbeat moves the deadline
+        Waiting --> Open: deadline passes
+        Open --> Open: activity resumes (time is noted)
+        Open --> Resolved: a caregiver acknowledges
+        Resolved --> Waiting: next heartbeat
+    }
 ```
+
+## 3a. Vacation mode (FR-4.7, Phase-3)
+
+```mermaid
+flowchart TD
+    A["Elder is active: unlock, nudge tap or vacation setting"] --> B{"Baseline ready?"}
+    B -- no --> N["Send nothing; show that protection has not started"]
+    B -- yes --> C{"Is the next day a vacation day?"}
+    C -- no --> D["Deadline: end of tomorrow's usual window + 45 min"]
+    C -- yes --> E["Deadline: now + 27 h 45 min"]
+    D --> F["Send heartbeat (first activity of the day)"]
+    E --> G["Send heartbeat (at most every 3 h)"]
+```
+
+A tap on the nudge or the vacation settings is always sent at once. The backend sees only a later
+deadline and is not told about the vacation. If the heartbeat cannot be delivered, the app shows
+that the change has not reached the server yet.
+
+## 3b. Withdrawing consent (FR-7.3, Phase-3)
+
+```mermaid
+sequenceDiagram
+    participant E as Elder App
+    participant A as API
+
+    E->>E: Stop collection at once
+    E->>A: DELETE /devices/me
+    alt delivered
+        A->>A: Delete profile, pairings, deadline, alerts
+        A-->>E: 204
+        E->>E: Delete device token
+    else no network
+        E->>E: Keep token, warn the elder, try again later
+    end
+```
+
+Until the call succeeds the old deadline is still active and could cause one alert.
 
 ## 4. Android onboarding (implemented, Phase-1)
 

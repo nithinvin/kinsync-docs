@@ -1,6 +1,6 @@
 # KinSync — Security & Privacy Design
 
-**Last updated:** 2026-10-04
+**Last updated:** 2026-12-25
 **Requirements covered:** NFR-1 (Privacy), NFR-4 (Security), FR-7 (Consent)
 
 ## 1. Privacy by construction
@@ -8,7 +8,10 @@
 | Control | Where | Status |
 |---|---|---|
 | Raw events stored only in on-device Room DB | Android `data/`, `collector/` | ✅ Phase-1 |
-| Only derived signals (heartbeat + expected window) transmitted | Android Heartbeat Sync Client | ⏳ Phase-3 |
+| Only derived signals (heartbeat + next check-in deadline) transmitted | Android Heartbeat Sync Client | ⏳ Phase-3 |
+| Only the latest deadline kept, no heartbeat history | `CHECK_INS` in [data-model.md](data-model.md) | ⏳ Phase-3 |
+| Vacation dates stay on the phone | [ADR-0007](decisions/0007-phone-computed-check-in-deadline.md) | ⏳ Phase-3 |
+| Consent text names what is sent: display name, push token, time of the latest heartbeat, next deadline | Versioned consent, Phase-3 text | ⏳ Phase-3 |
 | No raw-activity table exists on the backend | [data-model.md](data-model.md) | By design |
 | FCM used only as a wake-up relay; minimal push payload (elder name, alert type, time) | Notification Service | ⏳ Phase-3 |
 | Collection never starts without consent (also after reboot) | `BootCompletedReceiver` checks onboarding | ✅ Phase-1 |
@@ -42,7 +45,11 @@
 | PostgreSQL listens on localhost only; port 5432 not opened | ✅ |
 | systemd sandboxing (`NoNewPrivileges`, `PrivateTmp`, `ProtectSystem=full`, `ProtectHome`) | ✅ |
 | Secrets only in `/opt/kinsync-api/.env` (mode 600), never in git | ✅ |
-| Device-bound bearer tokens | ⏳ Phase-3 |
+| Device-bound bearer tokens: 256-bit random, only the SHA-256 hash stored | ⏳ Phase-3 |
+| Rate limits on registration and pairing-code attempts ([api-contract.md](api-contract.md) §4) | ⏳ Phase-3 |
+| Pairing codes: 10 minutes, one use, same answer for wrong and expired codes | ⏳ Phase-3 |
+| Alerts readable only by linked caregivers (`404` otherwise) | ⏳ Phase-3 |
+| FCM service-account JSON only on the VM (mode 600), never in git | ⏳ Phase-3 |
 | Nightly `pg_dump` backups (peer auth, no stored password) + tested restore | ❌ not set up yet — [runbook](../runbooks/postgres-backup-restore.md) |
 
 ## 4. Public repositories

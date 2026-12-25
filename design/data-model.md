@@ -1,63 +1,88 @@
 # KinSync — Data Model
 
-**Version:** 0.1 (target schema; reorganized 2026-10-04)
+**Version:** 0.2 (Phase-3 schema specified 2026-12-25)
 
 ## 1. Backend (PostgreSQL) — target schema
 
-Phase-1 has **no tables yet** (connectivity only). This schema goes live in Phase-3 via Alembic
+There are **no tables yet** (connectivity only). This schema goes live in Phase-3 via Alembic
 migrations.
 
 ```mermaid
 erDiagram
-    ELDERS ||--o{ PAIRINGS : has
-    CAREGIVERS ||--o{ PAIRINGS : has
-    ELDERS ||--o{ HEARTBEATS : sends
-    ELDERS ||--o{ ALERTS : triggers
-    ELDERS ||--o{ DEVICES : owns
-    CAREGIVERS ||--o{ DEVICES : owns
+    PROFILES ||--o| DEVICES : "signs in with"
+    PROFILES ||--o| PAIRING_CODES : "elder shows"
+    PROFILES ||--o{ PAIRINGS : "elder or caregiver in"
+    PROFILES ||--o| CHECK_INS : "elder has latest"
+    PROFILES ||--o{ ALERTS : "elder has"
+    ALERTS ||--o{ ALERT_DELIVERIES : "is pushed as"
+    PROFILES ||--o{ ALERT_DELIVERIES : "caregiver gets"
 
-    ELDERS {
+    PROFILES {
         uuid id PK
+        string role
         string display_name
         datetime created_at
     }
-    CAREGIVERS {
+    DEVICES {
         uuid id PK
-        string display_name
-        string phone_number
+        uuid profile_id FK
+        string token_hash
+        string fcm_token
         datetime created_at
+    }
+    PAIRING_CODES {
+        uuid elder_id PK
+        string code
+        datetime expires_at
     }
     PAIRINGS {
         uuid id PK
         uuid elder_id FK
         uuid caregiver_id FK
-        string status
         datetime paired_at
     }
-    DEVICES {
-        uuid id PK
-        string owner_type
-        uuid owner_id
-        string fcm_token
-        datetime last_seen_at
-    }
-    HEARTBEATS {
-        uuid id PK
-        uuid elder_id FK
+    CHECK_INS {
+        uuid elder_id PK
+        bigint sequence
+        datetime next_deadline_at
         datetime received_at
-        time expected_window_start
-        time expected_window_end
     }
     ALERTS {
         uuid id PK
         uuid elder_id FK
         string alert_type
         string status
+        datetime missed_deadline_at
         datetime created_at
-        datetime escalated_at
+        datetime activity_resumed_at
         datetime resolved_at
+        uuid resolved_by FK
+    }
+    ALERT_DELIVERIES {
+        uuid alert_id PK
+        uuid caregiver_id PK
+        int attempts
+        datetime sent_at
     }
 ```
+
+| Rule | How it is enforced |
+|---|---|
+| One device per profile, unique tokens | Unique `devices.profile_id`, unique `devices.token_hash` (SHA-256 of a 256-bit random token) |
+| A code belongs to one elder and works once | `elder_id` is the key, unique `code`; the row is deleted when used |
+| No duplicate pairing | Unique (`elder_id`, `caregiver_id`) |
+| At most three caregivers | Checked while the elder's profile row is locked |
+| One alert per missed deadline | Unique (`elder_id`, `missed_deadline_at`) |
+| Scheduler query stays fast | Index on `check_ins.next_deadline_at` |
+| Withdrawing removes everything | Foreign keys to `profiles` use `ON DELETE CASCADE`; `alerts.resolved_by` uses `SET NULL` |
+
+**Changes from the version shown at Review II:**
+- `ELDERS` and `CAREGIVERS` became `PROFILES` with a role. Devices now have a real foreign key, and
+  the care helper (FR-8) can be added as another role.
+- `HEARTBEATS` became `CHECK_INS` with **only the latest** deadline per elder. A history would show
+  when the elder gets up every day.
+- The caregiver's phone number is gone; it is needed only for SMS (FR-5.3, later).
+- `ALERT_DELIVERIES` is new, so a failed push is tried again.
 
 Note the deliberate omission of any raw-activity table on the backend — this is the
 schema-level enforcement of the privacy principle (NFR-1, FR-7.2).
@@ -78,3 +103,12 @@ Each version step is a real migration that keeps earlier data (kinsync-android
 Planned for Phase-3 (Nice, moved from Phase-2 on 2026-10-09): charging and
 call events (times/counts only) — all on-device only; app names never leave the phone (NFR-1).
 Exact entities are recorded here when implemented.
+
+Planned for Phase-3 (Must), names to be confirmed when implemented:
+
+| Data | Fields | Step |
+|---|---|---|
+| Baseline (latest only) | Time computed, usable days, median and spread of first unlock, usual window, usual unlock count, usual active hours | P3 |
+| Vacation periods | Start date, end date; kept so that those days can be left out of the baseline | P8 |
+
+The device token is kept in encrypted storage, not in Room.

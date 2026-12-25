@@ -1,7 +1,7 @@
 # KinSync — API Contract (kinsync-api ↔ kinsync-android)
 
 **Base URL (production):** `https://kinsync.ddns.net`
-**Last updated:** 2026-10-04
+**Last updated:** 2026-12-25 (Phase-3 endpoints specified)
 
 This is the single source of truth for the HTTP interface between the two code repos. Change
 this file **first**, in the same phase, before changing either implementation. FastAPI's live
@@ -12,6 +12,9 @@ OpenAPI schema (`/docs`, `/openapi.json`) must agree with this file.
 - HTTPS only (Caddy terminates TLS). Clients must refuse `http://` base URLs.
 - JSON request/response bodies, UTF-8.
 - Errors use FastAPI's default shape: `{"detail": "<message>"}` with an appropriate status code.
+  Validation errors (`422`) carry FastAPI's list of field errors in `detail`.
+- Times are ISO 8601 in UTC, e.g. `2027-01-20T03:15:00Z`. IDs are UUIDs.
+- Unknown request fields are rejected with `422`, so raw data cannot slip in unnoticed.
 - Auth (Phase-3 onward): `Authorization: Bearer <device-token>` issued by `/devices/register`.
 - Payloads must never carry raw activity data (NFR-1). Only derived signals.
 
@@ -21,13 +24,16 @@ OpenAPI schema (`/docs`, `/openapi.json`) must agree with this file.
 |---|---|---|---|---|
 | GET | `/health` | Liveness check | 1 | ✅ live |
 | GET | `/health/db` | Confirms DB connectivity | 1 | ✅ live |
-| POST | `/pair` | Elder requests a pairing code | 3 | ⏳ |
-| POST | `/pair/redeem` | Caregiver redeems a pairing code | 3 | ⏳ |
-| POST | `/devices/register` | Register a device + FCM token | 3 | ⏳ |
-| POST | `/heartbeat` | Elder app sends heartbeat + expected window | 3 | ⏳ |
-| GET | `/alerts` | Caregiver lists alerts for their linked elder(s) | 3 | ⏳ |
-| GET | `/alerts/{id}` | Alert detail | 3 | ⏳ |
-| POST | `/alerts/{id}/acknowledge` | Caregiver resolves an alert | 3 | ⏳ |
+| POST | `/devices/register` | Create a profile for this phone and issue its token | 3 | 📝 |
+| PUT | `/devices/me/push-token` | Store or replace the FCM token | 3 | 📝 |
+| DELETE | `/devices/me` | Withdraw: delete the profile and everything linked to it | 3 | 📝 |
+| POST | `/pair` | Elder requests a pairing code | 3 | 📝 |
+| POST | `/pair/redeem` | Caregiver redeems a pairing code | 3 | 📝 |
+| GET | `/pairings` | List the profiles linked to the caller | 3 | 📝 |
+| POST | `/heartbeat` | Elder app reports activity and the next deadline | 3 | 📝 |
+| GET | `/alerts` | Caregiver lists alerts for their linked elder(s) | 3 | 📝 |
+| GET | `/alerts/{id}` | Alert detail | 3 | 📝 |
+| POST | `/alerts/{id}/acknowledge` | Caregiver resolves an alert | 3 | 📝 |
 
 ## 3. Implemented endpoint details
 
@@ -43,7 +49,108 @@ OpenAPI schema (`/docs`, `/openapi.json`) must agree with this file.
 - `503 Service Unavailable` → `{"detail": "Database unreachable"}` (cause logged server-side, never
   returned to the client).
 
-## 4. Planned endpoint details
+## 4. Phase-3 endpoint details (specified, not yet implemented)
 
-Request/response schemas for the Phase-3 endpoints are to be defined at the start of Phase-3
-and recorded here before implementation. (Phase-2 is Android-only — no API changes.)
+Errors shared by all endpoints below except `/devices/register`:
+
+| Status | When |
+|---|---|
+| `401` | Token missing, unknown or deleted |
+| `403` | The caller's role may not use this endpoint |
+| `422` | Body missing, malformed or outside the stated limits |
+
+Rate limits answer `429` with a `Retry-After` header in seconds.
+
+### `POST /devices/register`
+- Auth: none. Limit: 10 per hour per IP address.
+- One app install is one profile with one role. Registering again creates a new profile.
+- Request: `role` is `elder` or `caregiver`; `display_name` is 1–50 characters after trimming;
+  `fcm_token` is optional.
+  ```json
+  {"role": "elder", "display_name": "Amma", "fcm_token": null}
+  ```
+- `201 Created`. The token is returned only here; the backend keeps only its hash.
+  ```json
+  {"profile_id": "<uuid>", "role": "elder", "token": "<device-token>"}
+  ```
+
+### `PUT /devices/me/push-token`
+- Auth: any role. Request: `{"fcm_token": "<token>"}` → `204 No Content`.
+- Called whenever Firebase issues a new token.
+
+### `DELETE /devices/me`
+- Auth: any role. `204 No Content`.
+- Elder: deletes the profile, pairings, pairing code, pending deadline and alerts (FR-7.3). No alert
+  can follow. Caregiver: deletes the profile and its pairings.
+- A repeated call gets `401`, because the token no longer exists. The app treats that as success.
+
+### `POST /pair`
+- Auth: elder. No body. A new code replaces the previous one.
+- `201 Created` → `{"code": "042917", "expires_at": "2027-01-20T03:25:00Z"}` (six digits as a
+  string, valid for 10 minutes, one use).
+- `409 Conflict` if three caregivers are already linked (FR-1.4).
+
+### `POST /pair/redeem`
+- Auth: caregiver. Limit: 5 failed attempts per 15 minutes per profile, 20 per IP address.
+- Request: `{"code": "042917"}`
+- `200 OK` → `{"pairing_id": "<uuid>", "elder": {"id": "<uuid>", "display_name": "Amma"}}`
+- `404 Not Found` if the code is wrong, used or expired (same answer for all three).
+- `409 Conflict` if the elder already has three caregivers. If this caregiver is already linked,
+  the existing pairing is returned with `200`.
+
+### `GET /pairings`
+- Auth: any role. An elder gets their caregivers, a caregiver gets their elders.
+- `200 OK`
+  ```json
+  {"pairings": [{"id": "<uuid>", "profile": {"id": "<uuid>", "display_name": "Priya"},
+                 "paired_at": "2027-01-20T03:16:00Z"}]}
+  ```
+
+### `POST /heartbeat`
+- Auth: elder. Sent only after real activity; rules in
+  [ADR-0007](decisions/0007-phone-computed-check-in-deadline.md).
+- Request: `sequence` is a positive integer that grows with every heartbeat of this install.
+  ```json
+  {"sequence": 17, "next_deadline_at": "2027-01-21T03:15:00Z"}
+  ```
+- `204 No Content`. A `sequence` equal to or lower than the stored one is ignored and also gets
+  `204`, so retries and late deliveries are harmless.
+- `422` if the deadline is not in the future or is more than 72 hours away.
+- The app calculates the deadline again before each retry and never sends an outdated one.
+- If the elder has an open alert, its `activity_resumed_at` is set. The alert stays open (FR-4.6).
+
+### `GET /alerts`
+- Auth: caregiver. Query: `status` = `open` (default), `resolved` or `all`.
+- `200 OK`, newest first, at most 50. Only elders linked to the caller are included.
+  ```json
+  {"alerts": [{"id": "<uuid>",
+               "elder": {"id": "<uuid>", "display_name": "Amma"},
+               "alert_type": "no_activity",
+               "status": "open",
+               "created_at": "2027-01-21T03:15:40Z",
+               "activity_resumed_at": null,
+               "resolved_at": null,
+               "resolved_by": null}]}
+  ```
+- `resolved_by` is the display name of the caregiver who resolved it.
+
+### `GET /alerts/{id}`
+- Auth: caregiver. `200 OK` → one alert object as above.
+- `404 Not Found` if it does not exist or belongs to an elder who is not linked to the caller.
+
+### `POST /alerts/{id}/acknowledge`
+- Auth: caregiver. No body. Resolves the alert for all caregivers.
+- `200 OK` → the alert object. If it is already resolved, it is returned unchanged.
+- `404 Not Found` as above.
+
+## 5. Push message (backend → FCM → caregiver phone)
+
+Sent once per alert to each linked caregiver, with high priority (FR-5.2).
+
+| Part | Content |
+|---|---|
+| Title | `No sign of activity from Amma` |
+| Body | `KinSync expected activity by now. Please check on them.` |
+| Data | `alert_id`, `alert_type` = `no_activity`, `created_at` |
+
+The app opens the alert from `alert_id` and loads the details from the API.

@@ -16,6 +16,7 @@ status line.
 | [0004](0004-android-no-di-framework.md) | No DI framework in the Android app (yet) | Accepted |
 | [0005](0005-noip-dynamic-dns.md) | noip.com dynamic DNS hostname | Accepted |
 | [0006](0006-systemd-not-docker.md) | Bare-metal systemd services instead of Docker | Accepted |
+| [0007](0007-phone-computed-check-in-deadline.md) | The phone sends its next check-in deadline | Accepted |
 
 ## Template
 

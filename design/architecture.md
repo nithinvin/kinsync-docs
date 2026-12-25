@@ -43,13 +43,13 @@ flowchart LR
         SCH --> API
     end
 
-    FCM([Google FCM\npush relay only, no data stored])
+    FCM([Google FCM\npush relay only])
 
     subgraph Family["Caregiver's Phone"]
         FUI["Caregiver App"]
     end
 
-    DD -- "heartbeat + expected window" --> API
+    DD -- "heartbeat + next deadline" --> API
     SCH -- "escalation trigger" --> FCM
     FCM -- "push notification" --> FUI
     FUI -- "fetch alert detail" --> API
@@ -58,8 +58,10 @@ flowchart LR
 **Why this shape:** the elder's phone does all the "understanding" of what's normal for that
 person (privacy-sensitive work stays local). The backend only ever sees a thin, derived summary,
 but is still able to independently decide "this elder has gone quiet" because it tracks
-*expected* windows, not raw behavior. FCM is used purely as Google's mechanism for waking a
-sleeping Android device — no alert content or user data is ever stored by Google.
+the next *expected* sign of activity, not raw behavior
+([ADR-0007](decisions/0007-phone-computed-check-in-deadline.md)). FCM is used purely as Google's mechanism for waking a
+sleeping Android device. The push itself carries only the elder's display name, the alert type and
+the time, and it passes through Google's servers.
 
 ## 3. Repositories
 
@@ -87,7 +89,7 @@ Each module is tagged with the phase it's first introduced in (see
 | **Local Storage** | Room database for raw events, on-device only | Phase 1 |
 | **Baseline Engine** | Rolling statistics over the local event log | Phase 3 |
 | **Deviation Detector** | Periodic `WorkManager` job comparing today vs. baseline; in-app nudge | Phase 3 |
-| **Heartbeat Sync Client** | Sends derived heartbeat + expected window to backend | Phase 3 |
+| **Heartbeat Sync Client** | Sends heartbeat + next check-in deadline to backend | Phase 3 |
 | **Pairing UI** | Generate/redeem pairing codes | Phase 3 |
 | **Activity Views** | "My day" timeline + daily summary of collected signals (on-device only) | Phase 2 |
 | **Caregiver Dashboard UI** | Status view, activity trend, acknowledge/resolve alerts | Phase 4 |
@@ -103,7 +105,7 @@ Current package layout: see kinsync-android
 | **Data Layer** | SQLAlchemy models + Alembic migrations against PostgreSQL | Phase 1 (connectivity only) → Phase 3 (real schema) |
 | **Auth** | Device-bound bearer token issuance/validation | Phase 3 |
 | **Pairing Service** | Pairing-code generation/redemption logic | Phase 3 |
-| **Scheduler (dead-man's switch)** | Periodic job checking every elder's heartbeat against their expected window | Phase 3 |
+| **Scheduler (dead-man's switch)** | Periodic job finding check-in deadlines that have passed | Phase 3 |
 | **Notification Service** | FCM Admin SDK wrapper, sends escalation pushes | Phase 3 |
 | **Ops/Deployment** | systemd units, Caddy config, firewall, backups | Phase 1 (minimal) → hardened through later phases |
 

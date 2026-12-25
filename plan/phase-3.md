@@ -1,7 +1,7 @@
 # Phase-3 — Baseline, Escalation & Vacation Mode (Review IV)
 
 **Review:** Review IV, guide, 25–29 Jan 2027 (15 marks)
-**Status:** 📝 Plan approved by Nithin on 2026-12-25; implementation not started
+**Status:** 📝 Plan approved by Nithin on 2026-12-25; P0 (design documents) in review
 **Owners:** backend — Nithin · Android app — Sri Hasini
 **Demoed commits:** _(fill in at the review)_
 
@@ -21,7 +21,7 @@ next-stage readiness (2) · individual contribution (2). See
 
 | # | Priority | Deliverable | Repo | Reqs | Status |
 |---|---|---|---|---|---|
-| 1 | Must | **API contract and data model** for every Phase-3 endpoint, written before the code | docs | — | ⏳ |
+| 1 | Must | **API contract and data model** for every Phase-3 endpoint, written before the code | docs | — | 👀 |
 | 2 | Must | **Nightly database backups** and a deployed, current `main` on the VM, before real tables exist | api, docs | — | ⏳ |
 | 3 | Must | **Database schema** (Alembic), **device registration and bearer tokens** | api | NFR-4, FR-5.1 | ⏳ |
 | 4 | Must | **Role selection and pairing**: elder shows a code, caregiver enters it; at most three caregivers | android, api | FR-1.1–FR-1.4 | ⏳ |
@@ -62,7 +62,7 @@ Target dates were accepted on 2026-12-25. They leave 24 Jan free before the revi
 
 | Step | Deliverable(s) | What gets built | How it is checked | Target | Status | Commit |
 |---|---|---|---|---|---|---|
-| P0 | 1 | Contract, data model, flows, acceptance criteria and an ADR for the deadline design in §5; check that the demo phone is still collecting | Team reviews the documents | 28 Dec | ⏳ | — |
+| P0 | 1 | Contract, data model, flows, acceptance criteria and an ADR for the deadline design in §5; check that the demo phone is still collecting | Team reviews the documents | 28 Dec | 👀 documents ready for review; demo-phone check open | — |
 | P1 | 2 | Deploy current `main`, set up and test-restore backups, create the Firebase project | Runbook checks pass; a nightly backup file exists | 30 Dec | ⏳ | — |
 | P2 | 3, 4 | API: Alembic schema, `/devices/register`, `/pair`, `/pair/redeem`, token check | Tests; pairing with `curl` against a local server | 3 Jan | ⏳ | — |
 | P3 | 5 | Android: baseline engine in plain Kotlin, nightly job, "your usual day" shown on the debug screen | Values match a separate count from the phone's database | 6 Jan | ⏳ | — |
@@ -76,7 +76,9 @@ Target dates were accepted on 2026-12-25. They leave 24 Jan free before the revi
 **If time runs short:** drop the Nice items first, then reduce P7's caregiver view to the push and
 one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the tests.
 
-## 5. Design notes (to settle in P0)
+## 5. Design notes
+
+Exact rules and numbers: [ADR-0007](../design/decisions/0007-phone-computed-check-in-deadline.md).
 
 - **A heartbeat means a person was active, not that the phone is on.** It is sent after an unlock
   or a tap on the nudge. A background job must never send one by itself, otherwise a charging phone
@@ -85,8 +87,7 @@ one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the te
   activity is expected, in UTC. The backend only checks whether that time has passed without a newer
   heartbeat. This works when the phone is off, and it avoids time-zone rules on the server.
   The deadline is the end of the expected window plus the grace period plus a small allowance for
-  delayed network delivery. This refines the `expected_window_start` / `expected_window_end`
-  columns in [data-model.md](../design/data-model.md).
+  delayed network delivery.
 - **Vacation mode needs no vacation data on the backend.** During a vacation the phone sends a
   relaxed deadline (default: 24 h after the last activity, plus grace and allowance). The backend
   does not learn that the elder is away, which would be sensitive information. Starting vacation

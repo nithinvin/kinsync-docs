@@ -31,6 +31,8 @@ Written as Given/When/Then so each one maps to a test (see [traceability.md](tra
 ## AC-5 Consent revocation (FR-7.3)
 - *Given* an elder revokes consent, *when* the revocation is confirmed, *then* all local collection
   shall stop immediately and all caregiver pairings shall be removed.
+- *Given* consent has been revoked and the backend has confirmed it, *when* the old deadline passes,
+  *then* no alert shall be created.
 
 ## AC-6 Vacation mode (FR-4.7)
 - *Given* vacation mode is on, *when* the elder's usual check-in window passes without activity but
@@ -39,3 +41,19 @@ Written as Given/When/Then so each one maps to a test (see [traceability.md](tra
   period, *then* all linked caregivers shall be notified.
 - *Given* a vacation has ended, *when* the baseline is next computed, *then* the vacation days shall
   not be part of it and the usual check-in window shall apply again.
+
+## AC-7 Heartbeat means activity (FR-4.4, FR-7.2)
+- *Given* the elder's phone is on and connected but not used, *when* the deadline passes, *then* an
+  alert shall be created; background work alone shall not send a heartbeat.
+- *Given* the baseline is not ready, *when* the elder uses the phone, *then* no heartbeat shall be
+  sent and the app shall say that protection has not started.
+- *Given* a heartbeat is sent, *when* its content is inspected, *then* it shall contain only a
+  sequence number and the next deadline.
+
+## AC-8 One alert per missed deadline (FR-4.5, FR-4.6)
+- *Given* an alert exists for a missed deadline, *when* the scheduler runs again or the service
+  restarts, *then* no second alert shall be created for that deadline.
+- *Given* an open alert, *when* the elder becomes active again, *then* the alert shall stay open and
+  show that activity has resumed, until a caregiver resolves it.
+- *Given* a caregiver who is not linked to the elder, *when* they request the alert, *then* the
+  backend shall answer as if it did not exist.
