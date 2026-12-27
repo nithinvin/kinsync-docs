@@ -1,6 +1,6 @@
 # KinSync — Requirements Traceability Matrix
 
-**Last updated:** 2026-12-27 (P2: registration and pairing built in the API)
+**Last updated:** 2026-12-27 (P2 registration and pairing in the API; P3 baseline engine)
 
 Maps every requirement → planned phase → implementing module → evidence (tests / commits) →
 status. Update this file whenever a phase's work lands (see [../CLAUDE.md](../CLAUDE.md)).
@@ -27,9 +27,9 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 | FR-2.6 | Pause collection | 4 | and: UI, collector | — | ⏳ |
 | FR-2.7 | Phone last-moved time (minimal motion check) | 2 | and: `movement/` (significant-motion trigger), `MonitoringService` | M3: `LastMovedStatusTest`, `MovementEventDaoTest`, `MigrationTest` (2 → 3, 1 → 3); and `a52fddd`; demo-phone walk test passed 2026-10-09 | ✅ |
 | FR-2.8 | Charging + call-activity signals | 2 → 3 (moved 2026-10-09) | and: Event Collector | — | ⏳ |
-| FR-3.1 | Rolling 14-day baseline | 3 | and: Baseline Engine | — | ⏳ |
-| FR-3.2 | Descriptive stats, ready after 7 days | 3 | and: Baseline Engine | — | ⏳ |
-| FR-3.3 | Nightly recompute | 3 | and: Baseline Engine (WorkManager) | — | ⏳ |
+| FR-3.1 | Rolling 14-day baseline | 3 | and: Baseline Engine | and `fd0a3f7`: `UsualDayCalculatorTest`, `UsableDaysTest` | 🟡 |
+| FR-3.2 | Descriptive stats, ready after 7 days | 3 | and: Baseline Engine | and `fd0a3f7`: `UsualDayCalculatorTest`, `BaselineUpdaterTest` | 🟡 |
+| FR-3.3 | Nightly recompute | 3 | and: Baseline Engine (WorkManager) | and `fd0a3f7`: `BaselineWorkerTest`; first nightly run on the phone open | 🟡 |
 | FR-4.1 | Periodic local deviation check | 3 | and: Deviation Detector | — | ⏳ |
 | FR-4.2 | In-app nudge | 3 | and: Deviation Detector, UI | — | ⏳ |
 | FR-4.3 | Grace period → missed | 3 | and: Deviation Detector | — | ⏳ |

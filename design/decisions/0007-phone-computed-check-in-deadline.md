@@ -22,8 +22,9 @@ settings. Background work, charging and movement never cause a heartbeat.
 count as getting up.
 
 **Usual check-in window** = median first unlock ± the larger of 60 minutes and twice the standard
-deviation, from the latest 14 usable days in the last 30. Vacation days and days without data are
-not usable. At least 7 usable days are needed; before that no heartbeat is sent.
+deviation, from the latest 14 usable days in the last 30. Vacation days, days without data and
+days with a recording gap in the morning (apps used more than 5 minutes before KinSync recorded
+anything; added 2026-12-27 in P3) are not usable. At least 7 usable days are needed; before that no heartbeat is sent.
 
 **Deadline**, decided by the kind of day that comes *next*:
 

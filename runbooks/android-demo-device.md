@@ -62,17 +62,18 @@ All checks in step 5 pass on the actual demo phone, on the venue network if poss
 
 ## Rollback
 Install the previous tag's debug APK with `adb install -r -d` (allows a downgrade and keeps data
-as long as the database version did not change). Uninstalling deletes all collected data — last
+as long as the database version did not change; Phase-3 P3 changed it from 4 to 5, so before that
+version the backup from step 2 must be restored as well). Uninstalling deletes all collected data — last
 resort only, and only after the backup in step 2.
 
 ## Troubleshooting
 | Symptom | Fix |
 |---|---|
 | No new events after installing an update | Open KinSync once — the update stopped the monitoring service; opening the app restarts it (kinsync-android `cf166db`). The automatic restart (`9e67926`) is blocked on Xiaomi/HyperOS while "Autostart" is off |
-| Monitoring not running after an update or reboot on a Xiaomi phone; logcat shows `process is not permitted to auto start` | **Open:** turn on Settings → Apps → Manage apps → KinSync → Autostart, then open the app once. Check with `adb shell appops get com.kinsync.android`: `MIUIOP(10008): ignore` probably means it is still off. On 2026-12-25 the restart after a reboot worked although this value was `ignore`; restarts after an update or after Android closed the app are not proven. Details: [phase-3 §7a](../plan/phase-3.md) |
+| Monitoring not running after an update or reboot on a Xiaomi phone; logcat shows `process is not permitted to auto start` | **Open:** turn on Settings → Apps → Manage apps → KinSync → Autostart, then open the app once. Check with `adb shell appops get com.kinsync.android`: `MIUIOP(10008): ignore` means it is still off: on 2026-12-27 a restart after an update was refused with this value, although the restart after a reboot had worked on 2026-12-25. Details: [phase-3 §7a](../plan/phase-3.md) |
 | No new events after a while | OEM battery killer: re-check battery-optimization exemption; some OEMs (Xiaomi, Oppo, Vivo) need "Autostart" enabled too |
 | "Physical activity is not allowed" on the summary or debug screen | Tap "Allow physical activity" → "Allow". If Android no longer shows the dialog, use "Open settings" → Permissions → Physical activity → Allow |
-| "Last moved" never updates although the phone was moved | **Open:** happened on 2026-10-08 (a reboot helped) and again from 2026-10-27 (a reboot on 2026-12-25 did not help). The sensor is registered but sends nothing. Other signals are not affected |
+| "Last moved" never updates although the phone was moved | **Open:** happened on 2026-10-08 (a reboot helped) and again from 2026-10-27; it came back on 2026-12-26, a day after a reboot. The sensor is registered but sends nothing. Other signals are not affected |
 | "Backend unreachable" | [health-check-failures.md](health-check-failures.md); check phone network |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | Build signed with a different debug key. **Do not uninstall the demo phone's app** — use the shared debug keystore and rebuild |
 | `adb devices` doesn't list the phone | Check `lsusb`: if the phone (and any USB hub it's on) is missing, it's a cable/hub problem — replug, or plug the phone straight into the computer; unlock it and allow USB debugging |

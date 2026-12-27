@@ -1,7 +1,7 @@
 # Phase-3 — Baseline, Escalation & Vacation Mode (Review IV)
 
 **Review:** Review IV, guide, 25–29 Jan 2027 (15 marks)
-**Status:** 📝 Plan approved by Nithin on 2026-12-25; P0 done; P1 done; P2 done and live; next step P3
+**Status:** 📝 Plan approved by Nithin on 2026-12-25; P0 done; P1 done; P2 done and live; P3 done; next step P4
 **Owners:** backend — Nithin · Android app — Sri Hasini
 **Demoed commits:** _(fill in at the review)_
 
@@ -25,7 +25,7 @@ next-stage readiness (2) · individual contribution (2). See
 | 2 | Must | **Nightly database backups** and a deployed, current `main` on the VM, before real tables exist | api, docs | — | ✅ `fc6100a` |
 | 3 | Must | **Database schema** (Alembic), **device registration and bearer tokens** | api | NFR-4, FR-5.1 | ✅ `8548b3d` |
 | 4 | Must | **Role selection and pairing**: elder shows a code, caregiver enters it; at most three caregivers | android, api | FR-1.1–FR-1.4 | 🟡 API built in P2; app screens in P4 |
-| 5 | Must | **Baseline engine**: rolling 14 days, ready after 7, recomputed nightly, on-device only | android | FR-3 | ⏳ |
+| 5 | Must | **Baseline engine**: rolling 14 days, ready after 7, recomputed nightly, on-device only | android | FR-3 | ✅ `fd0a3f7` |
 | 6 | Must | **Deviation detector and nudge**: "Everything OK? Tap to confirm", 30-minute grace period | android | FR-4.1–FR-4.3 | ⏳ |
 | 7 | Must | **Heartbeat sync**: only a sign of activity and the next check-in deadline leave the phone | android, api | FR-7.2, NFR-1 | ⏳ |
 | 8 | Must | **Dead-man's switch and push**: scheduler finds missed deadlines, creates one alert, notifies all caregivers through FCM | api | FR-4.4, FR-4.5, FR-5.2, NFR-2 | ⏳ |
@@ -65,7 +65,7 @@ Target dates were accepted on 2026-12-25. They leave 24 Jan free before the revi
 | P0 | 1 | Contract, data model, flows, acceptance criteria and an ADR for the deadline design in §5; check that the demo phone is still collecting | Team reviews the documents | 28 Dec | ✅ documents approved and demo phone checked 2026-12-25 (§7a) | docs `023a2cc` |
 | P1 | 2 | Deploy current `main`, set up and test-restore backups, create the Firebase project | Runbook checks pass; a nightly backup file exists | 30 Dec | ✅ deploy, backup, test restore and Firebase project done 2026-12-25; nightly runs confirmed 2026-12-27 | api `fc6100a` |
 | P2 | 3, 4 | API: Alembic schema, `/devices/register`, `/pair`, `/pair/redeem`, `/pairings`, token check | Tests; pairing with `curl` against a local server | 3 Jan | ✅ built, checked locally and deployed 2026-12-27 | api `8548b3d` |
-| P3 | 5 | Android: baseline engine in plain Kotlin, nightly job, "your usual day" shown on the debug screen | Values match a separate count from the phone's database | 6 Jan | ⏳ | — |
+| P3 | 5 | Android: baseline engine in plain Kotlin, nightly job, "your usual day" shown on the debug screen | Values match a separate count from the phone's database | 6 Jan | ✅ built 2026-12-27; matches on an emulator with a copy of the phone's data (§7b); installed on the demo phone the same day with the same result | android `fd0a3f7` |
 | P4 | 4, 12 | Android: role selection, pairing screens, token storage, new consent text | Two phones pair; an existing Phase-2 install keeps its data and is asked for consent again | 10 Jan | ⏳ | — |
 | P5 | 7, 11 | API `/heartbeat` and unpairing; Android sync client with retry, consent withdrawal | Deadline on the server moves after phone use; none remains after withdrawal | 13 Jan | ⏳ | — |
 | P6 | 6 | Android: deviation check, nudge notification, grace period | Shortened test window: nudge appears; a tap sends a heartbeat | 15 Jan | ⏳ | — |
@@ -80,9 +80,10 @@ one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the te
 
 1. **P1 is complete:** nightly backups of 26 and 27 December exist and `backup.log` is empty.
 2. **P2 is live.** Repeat the test restore now that tables exist
-   ([runbook](../runbooks/postgres-backup-restore.md) § E). Then start P3 (Android).
-3. **Open on the demo phone** (§7a): Autostart still reads as off, and "last moved" does not update.
-   The first must be solved before P5.
+   ([runbook](../runbooks/postgres-backup-restore.md) § E). P3 is done and on the demo phone; next,
+   start P4. Check that the baseline was calculated again during the night.
+3. **Open on the demo phone** (§7a): Autostart still reads as off (checked 2026-12-27) and must be
+   solved before P5. "Last moved" works again since 26 December, with fewer entries than before.
 4. The VM runs api `8548b3d`.
 
 ## 5. Design notes
@@ -149,6 +150,8 @@ Exact rules and numbers: [ADR-0007](../design/decisions/0007-phone-computed-chec
   this does not block Phase-3, but the summary screen shows an old time. Another reboot on
   2026-12-25 did not bring it back (nothing recorded in the 25 minutes after KinSync started). To
   be investigated.
+- **Update 2026-12-27:** "last moved" records again since 26 December, the day after the reboot, but
+  far less often than before (9 times on 26 December, 62 on 26 October). Keep watching it.
 - **Restart test, 2026-12-25:** after a reboot KinSync started by itself about three minutes later
   through `BootCompletedReceiver`, without being opened, and recorded unlocks and app use again.
   Shortly before that, HyperOS refused another automatic start (`TIMEZONE_CHANGED`: "process is not
@@ -156,8 +159,31 @@ Exact rules and numbers: [ADR-0007](../design/decisions/0007-phone-computed-chec
 - **Autostart setting:** Nithin reported it as turned on, but the phone still reports the matching
   permission as `ignore` (`appops get com.kinsync.android`, `MIUIOP(10008)`). Either the switch did
   not take effect or this value does not show it. Check the switch again.
+- **Autostart is off (proven 2026-12-27):** after an in-place update HyperOS refused to start KinSync
+  (`MY_PACKAGE_REPLACED`: "process is not permitted to auto start"), and it stayed off until the app
+  was opened. So `MIUIOP(10008): ignore` does mean that the setting is off.
 - The 03:00 start of the elder's day (ADR-0007) fits the data: unlocks between 00:00 and 03:00 are
   rare on this phone.
+
+## 7b. Baseline check (P3, 2026-12-27)
+
+A copy of the demo phone's database (version 4) was opened by the new version on an emulator. The
+upgrade to version 5 kept all 16,401 unlock and screen events. The baseline was compared with a
+separate count made with SQL and Python:
+
+All values matched after rounding to whole minutes: usual first unlock, standard deviation (just
+under 50 minutes), check-in window, unlocks a day and active hours, from the 14 usable days 13 to
+26 December. The times themselves are not written here, because this repository is public and they
+describe a real person's day.
+
+- **Gap rule:** in the last 60 days, app use began in the same minute as the first unlock on every
+  normal day. On 13 November it began many hours before KinSync recorded anything. That day is now
+  left out by itself. This covers the "leave days with gaps out" part of the first risk in §7;
+  a gap still means that no heartbeat is sent, so Autostart must be solved before P5.
+
+- **On the demo phone:** updated in place from `0.2.0-phase2` after a database backup. The upgrade to
+  version 5 kept all events, and the phone calculated the same values. Until `review-4`, going back to
+  the old version needs that backup, because the old app cannot open a version 5 database.
 
 ## 8. Decisions (2026-12-25)
 
@@ -183,6 +209,7 @@ Exact rules and numbers: [ADR-0007](../design/decisions/0007-phone-computed-chec
 
 | Planned | Now | Why |
 |---|---|---|
+| Days with gaps handled before P5 | Left out of the baseline already in P3 | The demo phone's app usage shows such days reliably |
 | `GET /pairings` not assigned to a step | Built in P2 | The pairing screens in P4 need it |
 | Travel mode in Phase-4 as part of pausing collection (FR-2.6) | Vacation mode in Phase-3 as its own requirement (FR-4.7); collection continues | Review III observation 3; it belongs with the baseline and the missed-heartbeat check |
 
@@ -198,6 +225,9 @@ Exact rules and numbers: [ADR-0007](../design/decisions/0007-phone-computed-chec
 | `3f13df1` | 2026-12-25 | P1: VM commands without a login shell, deploy and demo-phone check recorded |
 | `58722d0` | 2026-12-25 | P1: backup setup recorded |
 | `5d5df7e` | 2026-12-25 | P1: Firebase setup, phone checks and resume notes |
+| `2740803` | 2026-12-27 | Common principles v2.0.0: co-author rule |
+| `3ee249a` | 2026-12-27 | P2 recorded; P1 closed |
+| `676e592` | 2026-12-27 | P2 deploy recorded |
 
 ### kinsync-api
 | SHA | Date | Summary |
@@ -210,3 +240,5 @@ Exact rules and numbers: [ADR-0007](../design/decisions/0007-phone-computed-chec
 | SHA | Date | Summary |
 |---|---|---|
 | `ddda215` | 2026-12-25 | P1: ignore the Firebase client config file |
+| `b722679` | 2026-12-27 | Co-author rule for commits |
+| `fd0a3f7` | 2026-12-27 | P3: baseline engine, database version 5 |
