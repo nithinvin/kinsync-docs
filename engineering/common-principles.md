@@ -1,6 +1,6 @@
 # KinSync — Common Engineering Principles
 
-**Version:** 1.0.0 | **Ratified:** 2026-10-04
+**Version:** 2.0.0 | **Ratified:** 2026-10-04 | **Last amended:** 2026-12-27
 
 Project-wide rules that apply to **every** KinSync repo. Language- and tooling-specific rules live
 in each code repo's constitution, which builds on this file:
@@ -61,7 +61,9 @@ HTTP interface. Change it **before** changing either implementation, in the same
 - No CI (team decision 2026-10-04): run each repo's quality gate locally before every push.
 - Commit messages: imperative subject ≤ 72 chars, body explains *why* when not obvious.
   Constitution amendments use `docs: amend constitution to vX.Y.Z (<summary>)`.
-- No AI attribution trailers (e.g. `Co-Authored-By: Claude …`) in commit messages.
+- Commits made with AI help end with a `Co-Authored-By` line that names the model, e.g.
+  `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`. Until 2026-12-27 such lines were not
+  allowed, so older commits do not have them.
 - At every review, tag the demoed commit in each code repo: `git tag -a review-N -m "Review N demo"`
   and push the tag. Record the SHA in [`plan/roadmap.md`](../plan/roadmap.md).
 
