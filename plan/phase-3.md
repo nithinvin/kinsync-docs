@@ -1,7 +1,7 @@
 # Phase-3 — Baseline, Escalation & Vacation Mode (Review IV)
 
 **Review:** Review IV, guide, 25–29 Jan 2027 (15 marks)
-**Status:** 📝 Plan approved by Nithin on 2026-12-25; P0 done; P1 done; P2 built, VM deploy open
+**Status:** 📝 Plan approved by Nithin on 2026-12-25; P0 done; P1 done; P2 done and live; next step P3
 **Owners:** backend — Nithin · Android app — Sri Hasini
 **Demoed commits:** _(fill in at the review)_
 
@@ -23,7 +23,7 @@ next-stage readiness (2) · individual contribution (2). See
 |---|---|---|---|---|---|
 | 1 | Must | **API contract and data model** for every Phase-3 endpoint, written before the code | docs | — | ✅ `023a2cc` |
 | 2 | Must | **Nightly database backups** and a deployed, current `main` on the VM, before real tables exist | api, docs | — | ✅ `fc6100a` |
-| 3 | Must | **Database schema** (Alembic), **device registration and bearer tokens** | api | NFR-4, FR-5.1 | 🟡 `8548b3d`, not deployed |
+| 3 | Must | **Database schema** (Alembic), **device registration and bearer tokens** | api | NFR-4, FR-5.1 | ✅ `8548b3d` |
 | 4 | Must | **Role selection and pairing**: elder shows a code, caregiver enters it; at most three caregivers | android, api | FR-1.1–FR-1.4 | 🟡 API built in P2; app screens in P4 |
 | 5 | Must | **Baseline engine**: rolling 14 days, ready after 7, recomputed nightly, on-device only | android | FR-3 | ⏳ |
 | 6 | Must | **Deviation detector and nudge**: "Everything OK? Tap to confirm", 30-minute grace period | android | FR-4.1–FR-4.3 | ⏳ |
@@ -64,7 +64,7 @@ Target dates were accepted on 2026-12-25. They leave 24 Jan free before the revi
 |---|---|---|---|---|---|---|
 | P0 | 1 | Contract, data model, flows, acceptance criteria and an ADR for the deadline design in §5; check that the demo phone is still collecting | Team reviews the documents | 28 Dec | ✅ documents approved and demo phone checked 2026-12-25 (§7a) | docs `023a2cc` |
 | P1 | 2 | Deploy current `main`, set up and test-restore backups, create the Firebase project | Runbook checks pass; a nightly backup file exists | 30 Dec | ✅ deploy, backup, test restore and Firebase project done 2026-12-25; nightly runs confirmed 2026-12-27 | api `fc6100a` |
-| P2 | 3, 4 | API: Alembic schema, `/devices/register`, `/pair`, `/pair/redeem`, `/pairings`, token check | Tests; pairing with `curl` against a local server | 3 Jan | 🟡 built 2026-12-27, both checks passed locally; VM deploy open | api `8548b3d` |
+| P2 | 3, 4 | API: Alembic schema, `/devices/register`, `/pair`, `/pair/redeem`, `/pairings`, token check | Tests; pairing with `curl` against a local server | 3 Jan | ✅ built, checked locally and deployed 2026-12-27 | api `8548b3d` |
 | P3 | 5 | Android: baseline engine in plain Kotlin, nightly job, "your usual day" shown on the debug screen | Values match a separate count from the phone's database | 6 Jan | ⏳ | — |
 | P4 | 4, 12 | Android: role selection, pairing screens, token storage, new consent text | Two phones pair; an existing Phase-2 install keeps its data and is asked for consent again | 10 Jan | ⏳ | — |
 | P5 | 7, 11 | API `/heartbeat` and unpairing; Android sync client with retry, consent withdrawal | Deadline on the server moves after phone use; none remains after withdrawal | 13 Jan | ⏳ | — |
@@ -79,12 +79,11 @@ one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the te
 ### Where to resume (state on 2026-12-27)
 
 1. **P1 is complete:** nightly backups of 26 and 27 December exist and `backup.log` is empty.
-2. **Deploy P2** (kinsync-api). The deploy runs the first migration: take a manual backup
-   before it, and repeat the test restore after it
-   ([runbook](../runbooks/postgres-backup-restore.md) § C and § E). Then P3 (Android).
+2. **P2 is live.** Repeat the test restore now that tables exist
+   ([runbook](../runbooks/postgres-backup-restore.md) § E). Then start P3 (Android).
 3. **Open on the demo phone** (§7a): Autostart still reads as off, and "last moved" does not update.
    The first must be solved before P5.
-4. The VM runs api `9e2c0dc`; `fc6100a` (backup script fix) goes out with the P2 deploy.
+4. The VM runs api `8548b3d`.
 
 ## 5. Design notes
 
@@ -204,8 +203,8 @@ Exact rules and numbers: [ADR-0007](../design/decisions/0007-phone-computed-chec
 | SHA | Date | Summary |
 |---|---|---|
 | `9e2c0dc` | 2026-12-25 | P1: ignore Firebase service-account keys (deployed to the VM) |
-| `fc6100a` | 2026-12-25 | P1: `backup.sh` runs from any directory (not yet deployed) |
-| `8548b3d` | 2026-12-27 | P2: schema, registration, tokens, pairing; `/health/db` answers 503 when PostgreSQL is down (not yet deployed) |
+| `fc6100a` | 2026-12-25 | P1: `backup.sh` runs from any directory (deployed 2026-12-27) |
+| `8548b3d` | 2026-12-27 | P2: schema, registration, tokens, pairing; `/health/db` answers 503 when PostgreSQL is down (deployed 2026-12-27) |
 
 ### kinsync-android
 | SHA | Date | Summary |

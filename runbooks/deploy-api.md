@@ -1,8 +1,7 @@
 # Runbook: Deploy kinsync-api (first install, update, rollback)
 
-**Last verified:** 2026-12-25 — section B run on the VM: `e5f0ca1` → `9e2c0dc` (no behaviour or
-package change, so `pip install` was skipped); working tree clean; `/health/db` ok after the
-restart.
+**Last verified:** 2026-12-27 — section B run on the VM: `9e2c0dc` → `8548b3d`, including the first
+migration (`0001`) after a manual backup; working tree clean; `/health/db` ok after the restart.
 
 ## Purpose / When to use
 - **A.** First install on a fresh VM (after [vm-provisioning-and-hardening.md](vm-provisioning-and-hardening.md)).

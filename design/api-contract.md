@@ -1,7 +1,7 @@
 # KinSync — API Contract (kinsync-api ↔ kinsync-android)
 
 **Base URL (production):** `https://kinsync.ddns.net`
-**Last updated:** 2026-12-27 (registration and pairing implemented, not deployed yet)
+**Last updated:** 2026-12-27 (registration and pairing live)
 
 This is the single source of truth for the HTTP interface between the two code repos. Change
 this file **first**, in the same phase, before changing either implementation. FastAPI's live
@@ -24,12 +24,12 @@ OpenAPI schema (`/docs`, `/openapi.json`) must agree with this file.
 |---|---|---|---|---|
 | GET | `/health` | Liveness check | 1 | ✅ live |
 | GET | `/health/db` | Confirms DB connectivity | 1 | ✅ live |
-| POST | `/devices/register` | Create a profile for this phone and issue its token | 3 | 🟡 built, not deployed |
+| POST | `/devices/register` | Create a profile for this phone and issue its token | 3 | ✅ live |
 | PUT | `/devices/me/push-token` | Store or replace the FCM token | 3 | 📝 |
 | DELETE | `/devices/me` | Withdraw: delete the profile and everything linked to it | 3 | 📝 |
-| POST | `/pair` | Elder requests a pairing code | 3 | 🟡 built, not deployed |
-| POST | `/pair/redeem` | Caregiver redeems a pairing code | 3 | 🟡 built, not deployed |
-| GET | `/pairings` | List the profiles linked to the caller | 3 | 🟡 built, not deployed |
+| POST | `/pair` | Elder requests a pairing code | 3 | ✅ live |
+| POST | `/pair/redeem` | Caregiver redeems a pairing code | 3 | ✅ live |
+| GET | `/pairings` | List the profiles linked to the caller | 3 | ✅ live |
 | POST | `/heartbeat` | Elder app reports activity and the next deadline | 3 | 📝 |
 | GET | `/alerts` | Caregiver lists alerts for their linked elder(s) | 3 | 📝 |
 | GET | `/alerts/{id}` | Alert detail | 3 | 📝 |

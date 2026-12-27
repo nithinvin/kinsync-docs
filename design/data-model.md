@@ -5,7 +5,7 @@
 ## 1. Backend (PostgreSQL) — target schema
 
 Created by the first Alembic migration in kinsync-api (`migrations/versions/0001_phase_3_schema.py`,
-built 2026-12-27). It has **not run on the VM yet**, so production has no tables.
+run on the VM on 2026-12-27).
 
 ```mermaid
 erDiagram

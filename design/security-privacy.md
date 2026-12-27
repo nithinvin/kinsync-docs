@@ -45,9 +45,9 @@
 | PostgreSQL listens on localhost only; port 5432 not opened | ✅ |
 | systemd sandboxing (`NoNewPrivileges`, `PrivateTmp`, `ProtectSystem=full`, `ProtectHome`) | ✅ |
 | Secrets only in `/opt/kinsync-api/.env` (mode 600), never in git | ✅ |
-| Device-bound bearer tokens: 256-bit random, only the SHA-256 hash stored | 🟡 built in P2, not deployed |
-| Rate limits on registration and pairing-code attempts ([api-contract.md](api-contract.md) §4) | 🟡 built in P2, not deployed |
-| Pairing codes: 10 minutes, one use, same answer for wrong and expired codes | 🟡 built in P2, not deployed |
+| Device-bound bearer tokens: 256-bit random, only the SHA-256 hash stored | ✅ since 2026-12-27 |
+| Rate limits on registration and pairing-code attempts ([api-contract.md](api-contract.md) §4) | ✅ since 2026-12-27 |
+| Pairing codes: 10 minutes, one use, same answer for wrong and expired codes | ✅ since 2026-12-27 |
 | Alerts readable only by linked caregivers (`404` otherwise) | ⏳ Phase-3 |
 | FCM service-account JSON only on the VM (mode 600), never in git | ⏳ Phase-3 |
 | Nightly `pg_dump` backups (peer auth, no stored password) + tested restore | ✅ since 2026-12-26 — [runbook](../runbooks/postgres-backup-restore.md) |
