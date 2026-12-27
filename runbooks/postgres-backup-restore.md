@@ -2,11 +2,11 @@
 
 **Last verified:** 2026-12-25 — section A run on the VM: manual backup works, nightly job added to
 `kinsync`'s crontab (02:15 server time, UTC); test restore (section E) passed. The database has no
-tables yet, so repeat the test restore after the first Phase-3 migration. First nightly run: not
-yet confirmed.
+tables yet, so repeat the test restore after the first Phase-3 migration. Nightly
+runs confirmed 2026-12-27: files from 26 and 27 December at 02:15, `backup.log` empty.
 
 ## Purpose / When to use
-- One-time setup of nightly backups (section A — still to do).
+- One-time setup of nightly backups (section A — done 2026-12-25).
 - Confirming backups exist (before every review and before any migration).
 - Taking a manual backup before a risky change.
 - Restoring after data loss or a bad migration.

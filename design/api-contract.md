@@ -1,7 +1,7 @@
 # KinSync — API Contract (kinsync-api ↔ kinsync-android)
 
 **Base URL (production):** `https://kinsync.ddns.net`
-**Last updated:** 2026-12-25 (Phase-3 endpoints specified)
+**Last updated:** 2026-12-27 (registration and pairing implemented, not deployed yet)
 
 This is the single source of truth for the HTTP interface between the two code repos. Change
 this file **first**, in the same phase, before changing either implementation. FastAPI's live
@@ -24,12 +24,12 @@ OpenAPI schema (`/docs`, `/openapi.json`) must agree with this file.
 |---|---|---|---|---|
 | GET | `/health` | Liveness check | 1 | ✅ live |
 | GET | `/health/db` | Confirms DB connectivity | 1 | ✅ live |
-| POST | `/devices/register` | Create a profile for this phone and issue its token | 3 | 📝 |
+| POST | `/devices/register` | Create a profile for this phone and issue its token | 3 | 🟡 built, not deployed |
 | PUT | `/devices/me/push-token` | Store or replace the FCM token | 3 | 📝 |
 | DELETE | `/devices/me` | Withdraw: delete the profile and everything linked to it | 3 | 📝 |
-| POST | `/pair` | Elder requests a pairing code | 3 | 📝 |
-| POST | `/pair/redeem` | Caregiver redeems a pairing code | 3 | 📝 |
-| GET | `/pairings` | List the profiles linked to the caller | 3 | 📝 |
+| POST | `/pair` | Elder requests a pairing code | 3 | 🟡 built, not deployed |
+| POST | `/pair/redeem` | Caregiver redeems a pairing code | 3 | 🟡 built, not deployed |
+| GET | `/pairings` | List the profiles linked to the caller | 3 | 🟡 built, not deployed |
 | POST | `/heartbeat` | Elder app reports activity and the next deadline | 3 | 📝 |
 | GET | `/alerts` | Caregiver lists alerts for their linked elder(s) | 3 | 📝 |
 | GET | `/alerts/{id}` | Alert detail | 3 | 📝 |
@@ -49,7 +49,7 @@ OpenAPI schema (`/docs`, `/openapi.json`) must agree with this file.
 - `503 Service Unavailable` → `{"detail": "Database unreachable"}` (cause logged server-side, never
   returned to the client).
 
-## 4. Phase-3 endpoint details (specified, not yet implemented)
+## 4. Phase-3 endpoint details (implementation status in §2)
 
 Errors shared by all endpoints below except `/devices/register`:
 
@@ -64,8 +64,9 @@ Rate limits answer `429` with a `Retry-After` header in seconds.
 ### `POST /devices/register`
 - Auth: none. Limit: 10 per hour per IP address.
 - One app install is one profile with one role. Registering again creates a new profile.
-- Request: `role` is `elder` or `caregiver`; `display_name` is 1–50 characters after trimming;
-  `fcm_token` is optional.
+- Request: `role` is `elder` or `caregiver`; `display_name` is 1–50 characters after trimming,
+  without control characters; `fcm_token` is optional, at most 4096 printable ASCII characters
+  without spaces.
   ```json
   {"role": "elder", "display_name": "Amma", "fcm_token": null}
   ```
@@ -89,6 +90,7 @@ Rate limits answer `429` with a `Retry-After` header in seconds.
 - `201 Created` → `{"code": "042917", "expires_at": "2027-01-20T03:25:00Z"}` (six digits as a
   string, valid for 10 minutes, one use).
 - `409 Conflict` if three caregivers are already linked (FR-1.4).
+- `503 Service Unavailable` if no unused code was found (very unlikely); the app can try again.
 
 ### `POST /pair/redeem`
 - Auth: caregiver. Limit: 5 failed attempts per 15 minutes per profile, 20 per IP address.

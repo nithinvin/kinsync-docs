@@ -1,6 +1,6 @@
 # KinSync — Security & Privacy Design
 
-**Last updated:** 2026-12-25
+**Last updated:** 2026-12-27
 **Requirements covered:** NFR-1 (Privacy), NFR-4 (Security), FR-7 (Consent)
 
 ## 1. Privacy by construction
@@ -45,12 +45,12 @@
 | PostgreSQL listens on localhost only; port 5432 not opened | ✅ |
 | systemd sandboxing (`NoNewPrivileges`, `PrivateTmp`, `ProtectSystem=full`, `ProtectHome`) | ✅ |
 | Secrets only in `/opt/kinsync-api/.env` (mode 600), never in git | ✅ |
-| Device-bound bearer tokens: 256-bit random, only the SHA-256 hash stored | ⏳ Phase-3 |
-| Rate limits on registration and pairing-code attempts ([api-contract.md](api-contract.md) §4) | ⏳ Phase-3 |
-| Pairing codes: 10 minutes, one use, same answer for wrong and expired codes | ⏳ Phase-3 |
+| Device-bound bearer tokens: 256-bit random, only the SHA-256 hash stored | 🟡 built in P2, not deployed |
+| Rate limits on registration and pairing-code attempts ([api-contract.md](api-contract.md) §4) | 🟡 built in P2, not deployed |
+| Pairing codes: 10 minutes, one use, same answer for wrong and expired codes | 🟡 built in P2, not deployed |
 | Alerts readable only by linked caregivers (`404` otherwise) | ⏳ Phase-3 |
 | FCM service-account JSON only on the VM (mode 600), never in git | ⏳ Phase-3 |
-| Nightly `pg_dump` backups (peer auth, no stored password) + tested restore | 🟡 set up 2026-12-25, first nightly run to be confirmed — [runbook](../runbooks/postgres-backup-restore.md) |
+| Nightly `pg_dump` backups (peer auth, no stored password) + tested restore | ✅ since 2026-12-26 — [runbook](../runbooks/postgres-backup-restore.md) |
 
 ## 4. Public repositories
 

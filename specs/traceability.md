@@ -1,6 +1,6 @@
 # KinSync — Requirements Traceability Matrix
 
-**Last updated:** 2026-12-25 (Review III follow-up: FR-4.7 and FR-8 added)
+**Last updated:** 2026-12-27 (P2: registration and pairing built in the API)
 
 Maps every requirement → planned phase → implementing module → evidence (tests / commits) →
 status. Update this file whenever a phase's work lands (see [../CLAUDE.md](../CLAUDE.md)).
@@ -15,9 +15,9 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 | ID | Summary | Phase | Module(s) | Evidence | Status |
 |---|---|---|---|---|---|
 | FR-1.1 | Elder / Caregiver role selection | 3 | and: Onboarding UI | — | ⏳ |
-| FR-1.2 | Elder generates pairing code | 3 | and: Pairing UI · api: Pairing Service | — | ⏳ |
-| FR-1.3 | Caregiver redeems code | 3 | and: Pairing UI · api: Pairing Service | — | ⏳ |
-| FR-1.4 | ≤3 caregivers per elder | 3 | api: Pairing Service | — | ⏳ |
+| FR-1.2 | Elder generates pairing code | 3 | and: Pairing UI · api: Pairing Service | api `8548b3d`: `test_pairing.py`; app screen in P4 | 🟡 |
+| FR-1.3 | Caregiver redeems code | 3 | and: Pairing UI · api: Pairing Service | api `8548b3d`: `test_pairing.py`; app screen in P4 | 🟡 |
+| FR-1.4 | ≤3 caregivers per elder | 3 | api: Pairing Service | api `8548b3d`: `test_at_most_three_caregivers` | 🟡 |
 | FR-1.5 | Elder views/revokes caregivers | 3–4 | and: Pairing UI · api | — | ⏳ |
 | FR-2.1 | Capture unlock / screen on-off | 1 | and: `collector/` | and `64e3b66`; `UnlockEventDaoTest` | ✅ |
 | FR-2.2 | UsageStatsManager + rationale | 1 → 2 | and: `permissions/`, Event Collector | and `64e3b66` (permission + rationale); Phase-2 M2: foreground intervals collected every 15 min (`AppUsageIntervalBuilderTest`, `AppUsageCollectorTest`, `AppUsageTotalsTest`, `AppUsageIntervalDaoTest`), and `9e67926` | ✅ |
@@ -55,7 +55,7 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 | NFR-1 Privacy | all | Phase-1: only `GET /health` leaves device (`HealthApiClient`); Phase-2: every new signal (app use, movement, activity) stays in the on-device Room database, nothing new is sent | 🟡 |
 | NFR-2 Reliability | 1 → 3 | Foreground service + boot receiver (and `64e3b66`); WorkManager collection + restart after app update (and `9e67926`); Xiaomi "Autostart" blocks the automatic restarts (open); scheduler pending | 🟡 |
 | NFR-3 Battery | 2 → 4 | Not yet measured (first measurement planned in Phase-2) | ⏳ |
-| NFR-4 Security | 1 → | TLS via Caddy, ufw, key-only SSH, fail2ban, unattended-upgrades (VM); HTTPS-only base URL (`BackendConfigTest`); tokens pending | 🟡 |
+| NFR-4 Security | 1 → | TLS via Caddy, ufw, key-only SSH, fail2ban, unattended-upgrades (VM); HTTPS-only base URL (`BackendConfigTest`); device tokens and rate limits: api `8548b3d`, not deployed | 🟡 |
 | NFR-5 Compatibility | 1 | `minSdk 26` ([ADR-0003](../design/decisions/0003-android-min-sdk-26.md)) | ✅ |
 | NFR-6 Usability | 1 → 4 | Large-text M3 theme (and `64e3b66`) | 🟡 |
 | NFR-7 Maintainability | all | api: `tach` module boundaries, `qa_tools/check_sanity.sh`; and: package-per-feature | 🟡 |

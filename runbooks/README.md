@@ -27,7 +27,7 @@ and for demo devices. Write them so a teammate who has never done the task can f
 | Config / secrets | `/opt/kinsync-api/.env` (mode 600) — never in git |
 | Reverse proxy | Caddy, `/etc/caddy/Caddyfile`, `caddy.service` |
 | Database | PostgreSQL 18 (`postgresql@18-main`; v16 binaries also installed, no 16 cluster running), DB `kinsync`, role `kinsync`, localhost only |
-| Backups | `/var/backups/kinsync/*.sql.gz`, nightly cron as `kinsync` — **not set up yet** (see [runbook](postgres-backup-restore.md)) |
+| Backups | `/var/backups/kinsync/*.sql.gz`, nightly cron as `kinsync`, running since 2026-12-26 (see [runbook](postgres-backup-restore.md)) |
 | Versioned copies of configs | kinsync-api [`deploy/`](https://github.com/nithinvin/kinsync-api/tree/main/deploy) |
 | Admin access | Admin users have sudo **with password** — automation/AI can only do read-only checks |
 

@@ -26,6 +26,7 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 cp .env.example .env && chmod 600 .env
 # edit .env: DATABASE_URL=postgresql+asyncpg://kinsync:<password>@localhost:5432/kinsync
+.venv/bin/alembic upgrade head           # creates the tables
 exit
 sudo cp /opt/kinsync-api/deploy/kinsync-api.service /etc/systemd/system/
 sudo systemctl daemon-reload
@@ -43,7 +44,7 @@ git fetch --tags
 git status --short                       # must be empty — no hand edits on the VM
 git checkout main && git pull --ff-only  # or: git checkout review-N
 .venv/bin/pip install -r requirements.txt
-# Phase-3+: .venv/bin/alembic upgrade head   (back up the DB first — see postgres runbook)
+.venv/bin/alembic upgrade head           # back up the DB first — see postgres runbook, section C
 exit
 sudo systemctl restart kinsync-api.service
 ```
@@ -68,7 +69,9 @@ sudo -u kinsync -H bash                 # not `sudo -i`: the account has no logi
 cd /opt/kinsync-api
 git checkout <previous-sha-or-tag>       # e.g. review-2
 .venv/bin/pip install -r requirements.txt
-# Phase-3+: if a migration ran, `alembic downgrade <rev>` or restore the pre-deploy backup
+# If a migration ran: `.venv/bin/alembic downgrade <rev>` BEFORE the checkout above (the old version
+# does not have the newer migration files), or restore the pre-deploy backup. Downgrading below
+# 0001 deletes all profiles and pairings.
 exit
 sudo systemctl restart kinsync-api.service
 ```

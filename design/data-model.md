@@ -4,8 +4,8 @@
 
 ## 1. Backend (PostgreSQL) — target schema
 
-There are **no tables yet** (connectivity only). This schema goes live in Phase-3 via Alembic
-migrations.
+Created by the first Alembic migration in kinsync-api (`migrations/versions/0001_phase_3_schema.py`,
+built 2026-12-27). It has **not run on the VM yet**, so production has no tables.
 
 ```mermaid
 erDiagram
