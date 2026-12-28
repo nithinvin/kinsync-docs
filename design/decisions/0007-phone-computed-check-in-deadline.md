@@ -18,6 +18,10 @@ only checks whether that time has passed. All rules about what is normal stay on
 **What counts as activity:** a phone unlock, or a tap by the elder on the nudge or on the vacation
 settings. Background work, charging and movement never cause a heartbeat.
 
+Added 2026-12-28 (P6): the first unlock after a reboot is not visible to the app, because Android starts
+apps only afterwards. It counts if the phone has a PIN, pattern or password and is unlocked when KinSync
+starts. A phone without one, or one that restarted by itself and is still locked, sends nothing.
+
 **The elder's day** runs from 03:00 to 03:00 local time, so using the phone after midnight does not
 count as getting up.
 

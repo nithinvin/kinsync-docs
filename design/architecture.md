@@ -30,7 +30,7 @@ flowchart LR
     subgraph Elder["Elder's Phone (on-device)"]
         EC["Event Collector\n(unlocks, app usage, motion)"]
         BE["Baseline Engine\n(rolling statistics)"]
-        DD["Deviation Detector\n(WorkManager, periodic)"]
+        DD["Deviation Detector\n(alarm at window end)"]
         EC --> BE --> DD
     end
 
@@ -88,7 +88,7 @@ Each module is tagged with the phase it's first introduced in (see
 | **Event Collector** | `BroadcastReceiver` for unlock/screen events, `UsageStatsManager` queries, last-moved (significant motion), Activity Recognition, charging + call events | Phase 1 (unlock events) → Phase 2 (usage, motion, activity, charging, calls) |
 | **Local Storage** | Room database for raw events, on-device only | Phase 1 |
 | **Baseline Engine** | Rolling statistics over the local event log | Phase 3 |
-| **Deviation Detector** | Periodic `WorkManager` job comparing today vs. baseline; in-app nudge | Phase 3 |
+| **Deviation Detector** | Alarm at the end of the usual window; asks the elder, and again after the grace period | Phase 3 |
 | **Heartbeat Sync Client** | Sends heartbeat + next check-in deadline to backend | Phase 3 |
 | **Pairing UI** | Generate/redeem pairing codes | Phase 3 |
 | **Activity Views** | "My day" timeline + daily summary of collected signals (on-device only) | Phase 2 |

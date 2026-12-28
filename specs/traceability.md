@@ -1,6 +1,6 @@
 # KinSync — Requirements Traceability Matrix
 
-**Last updated:** 2026-12-28 (P4 pairing; P5 heartbeat and withdrawal live)
+**Last updated:** 2026-12-28 (P4 pairing; P5 heartbeat and withdrawal live; P6 nudge built)
 
 Maps every requirement → planned phase → implementing module → evidence (tests / commits) →
 status. Update this file whenever a phase's work lands (see [../CLAUDE.md](../CLAUDE.md)).
@@ -30,9 +30,9 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 | FR-3.1 | Rolling 14-day baseline | 3 | and: Baseline Engine | and `fd0a3f7`: `UsualDayCalculatorTest`, `UsableDaysTest` | 🟡 |
 | FR-3.2 | Descriptive stats, ready after 7 days | 3 | and: Baseline Engine | and `fd0a3f7`: `UsualDayCalculatorTest`, `BaselineUpdaterTest` | 🟡 |
 | FR-3.3 | Nightly recompute | 3 | and: Baseline Engine (WorkManager) | and `fd0a3f7`: `BaselineWorkerTest`; first nightly run on the demo phone 2026-12-28 03:31 | ✅ |
-| FR-4.1 | Periodic local deviation check | 3 | and: Deviation Detector | — | ⏳ |
-| FR-4.2 | In-app nudge | 3 | and: Deviation Detector, UI | — | ⏳ |
-| FR-4.3 | Grace period → missed | 3 | and: Deviation Detector | — | ⏳ |
+| FR-4.1 | Periodic local deviation check | 3 | and: `heartbeat/` (`Nudge`, `NudgePlan`) | P6: `NudgeTest`, `CheckInRulesTest`; demo phone open | 🟡 |
+| FR-4.2 | In-app nudge | 3 | and: `heartbeat/`, summary screen | P6: `SystemNudgeNotifierTest`, `SummaryContentTest`; demo phone open | 🟡 |
+| FR-4.3 | Grace period → missed | 3 | and: `heartbeat/` | P6: `NudgeTest`; demo phone open | 🟡 |
 | FR-4.4 | Backend dead-man's switch | 3 | api: Scheduler | — | ⏳ |
 | FR-4.5 | Push to all caregivers | 3 | api: Notification Service (FCM) | — | ⏳ |
 | FR-4.6 | Alert visible until resolved | 3–4 | api: alerts · and: Caregiver UI | — | ⏳ |
