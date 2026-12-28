@@ -1,6 +1,6 @@
 # KinSync — Requirements Traceability Matrix
 
-**Last updated:** 2026-12-28 (P4 role selection, pairing screens and consent text)
+**Last updated:** 2026-12-28 (P4 pairing; P5 heartbeat and withdrawal built)
 
 Maps every requirement → planned phase → implementing module → evidence (tests / commits) →
 status. Update this file whenever a phase's work lands (see [../CLAUDE.md](../CLAUDE.md)).
@@ -44,8 +44,8 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 | FR-6.2 | Aggregated trend | 4 | and: Caregiver Dashboard | — | ⏳ |
 | FR-6.3 | Acknowledge / resolve | 3–4 | and · api: `/alerts/{id}/acknowledge` | — | ⏳ |
 | FR-7.1 | Explicit onboarding consent | 1 → 4 | and: `consent/`, onboarding UI | and `64e3b66`; Phase-2 M1: versioned consent listing every signal, re-asked after upgrade (`ConsentStateTest`, `KinSyncDestinationsTest`, `SharedPreferencesConsentManagerTest`, `ConsentScreenTest`), and `137a3fd`; P4 and `7a67fde`: version 3 also names what is sent | ✅ (agreed again on the demo phone 2026-12-28) |
-| FR-7.2 | Only derived signals leave device | 3 | and: Heartbeat Sync Client · api schema | Design: no raw-activity table ([data-model](../design/data-model.md)) | ⏳ |
-| FR-7.3 | Revoke consent stops & unpairs | 1 → 3 | and: `consent/` · api | and `64e3b66` ("Stop monitoring" stops collection; unpair pending) | 🟡 |
+| FR-7.2 | Only derived signals leave device | 3 | and: Heartbeat Sync Client · api schema | No raw-activity table ([data-model](../design/data-model.md)); P5: `test_check_ins.py`, `CheckInDeadlineTest`, `HeartbeatSenderTest`; deploy open | 🟡 |
+| FR-7.3 | Revoke consent stops & unpairs | 1 → 3 | and: `consent/` · api | and `64e3b66` ("Stop monitoring" stops collection); P5: `test_elder_withdraws_everything`, `PairingRepositoryTest`; deploy open | 🟡 |
 | FR-8.1–8.4 | Care helper role and daily checklist | 4 | and: UI · api | — | ⏳ |
 
 ## Non-functional requirements

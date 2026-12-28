@@ -8,8 +8,8 @@
 | Control | Where | Status |
 |---|---|---|
 | Raw events stored only in on-device Room DB | Android `data/`, `collector/` | ✅ Phase-1 |
-| Only derived signals (heartbeat + next check-in deadline) transmitted | Android Heartbeat Sync Client | ⏳ Phase-3 |
-| Only the latest deadline kept, no heartbeat history | `CHECK_INS` in [data-model.md](data-model.md) | ⏳ Phase-3 |
+| Only derived signals (heartbeat + next check-in deadline) transmitted | Android `heartbeat/`; the API refuses unknown fields | 🟡 Phase-3 P5 |
+| Only the latest deadline kept, no heartbeat history | `CHECK_INS` in [data-model.md](data-model.md) | 🟡 Phase-3 P5 |
 | Vacation dates stay on the phone | [ADR-0007](decisions/0007-phone-computed-check-in-deadline.md) | ⏳ Phase-3 |
 | Consent text names what is sent: display name, push token, time of the latest heartbeat, next deadline | Versioned consent, version 3; the caregiver sees the same facts when entering a name | ✅ Phase-3 P4 |
 | Nothing is registered at the backend before the elder opens "My family" and enters a name | Android `pairing/` | ✅ Phase-3 P4 |
@@ -23,7 +23,8 @@
 
 - `PACKAGE_USAGE_STATS` and battery-optimization exemption are sensitive, user-visible
   permissions; each onboarding screen explains why before the Settings deep-link (FR-2.2).
-- `UnlockEventReceiver` is registered with `RECEIVER_NOT_EXPORTED` — no other app can trigger it.
+- `UnlockEventReceiver` listens only to protected system broadcasts, which no other app can send
+  (checked 2026-12-28: a faked unlock is refused).
 - Backend base URL validated as `https://` at startup (`BackendConfig.requireHttps`); cleartext
   traffic stays disabled.
 - From Phase-3 P4: the backend-issued token is stored encrypted (AES-256-GCM) with a key that never
