@@ -1,7 +1,7 @@
 # Phase-3 — Baseline, Escalation & Vacation Mode (Review IV)
 
 **Review:** Review IV, guide, 25–29 Jan 2027 (15 marks)
-**Status:** 📝 Plan approved by Nithin on 2026-12-25; P0 done; P1 done; P2 done and live; P3 done; next step P4
+**Status:** 📝 Plan approved by Nithin on 2026-12-25; P0 done; P1 done; P2 done and live; P3 done; P4 done; next step P5
 **Owners:** backend — Nithin · Android app — Sri Hasini
 **Demoed commits:** _(fill in at the review)_
 
@@ -24,7 +24,7 @@ next-stage readiness (2) · individual contribution (2). See
 | 1 | Must | **API contract and data model** for every Phase-3 endpoint, written before the code | docs | — | ✅ `023a2cc` |
 | 2 | Must | **Nightly database backups** and a deployed, current `main` on the VM, before real tables exist | api, docs | — | ✅ `fc6100a` |
 | 3 | Must | **Database schema** (Alembic), **device registration and bearer tokens** | api | NFR-4, FR-5.1 | ✅ `8548b3d` |
-| 4 | Must | **Role selection and pairing**: elder shows a code, caregiver enters it; at most three caregivers | android, api | FR-1.1–FR-1.4 | 🟡 API built in P2; app screens in P4 |
+| 4 | Must | **Role selection and pairing**: elder shows a code, caregiver enters it; at most three caregivers | android, api | FR-1.1–FR-1.4 | ✅ API `8548b3d`; app screens `7a67fde`, paired on two real phones 2026-12-28 |
 | 5 | Must | **Baseline engine**: rolling 14 days, ready after 7, recomputed nightly, on-device only | android | FR-3 | ✅ `fd0a3f7` |
 | 6 | Must | **Deviation detector and nudge**: "Everything OK? Tap to confirm", 30-minute grace period | android | FR-4.1–FR-4.3 | ⏳ |
 | 7 | Must | **Heartbeat sync**: only a sign of activity and the next check-in deadline leave the phone | android, api | FR-7.2, NFR-1 | ⏳ |
@@ -32,7 +32,7 @@ next-stage readiness (2) · individual contribution (2). See
 | 9 | Must | **Minimal caregiver view**: receive the push, see open alerts, mark one resolved | android, api | FR-4.6, FR-6.3 | ⏳ |
 | 10 | Must | **Vacation mode**: start and end date, relaxed check, days left out of the baseline (Review III observation 3) | android | FR-4.7 (new) | ⏳ |
 | 11 | Must | **Withdrawing consent** also unpairs and cancels the deadline, so it cannot cause an alert | android, api | FR-7.3 | ⏳ |
-| 12 | Must | Consent text updated: what is now sent to the backend; everyone is asked again | android | FR-7.1 | ⏳ |
+| 12 | Must | Consent text updated: what is now sent to the backend; everyone is asked again | android | FR-7.1 | ✅ `7a67fde` |
 | 13 | Must | Tests for all of the above, and a recorded end-to-end escalation test | android, api | — | ⏳ |
 | 14 | Nice | 30-day retention for raw events (Phase-2 N3) | android | NFR-1 | ⏳ |
 | 15 | Nice | Battery measurement over 24 h (Phase-2 N4) | android, docs | NFR-3 | ⏳ |
@@ -66,7 +66,7 @@ Target dates were accepted on 2026-12-25. They leave 24 Jan free before the revi
 | P1 | 2 | Deploy current `main`, set up and test-restore backups, create the Firebase project | Runbook checks pass; a nightly backup file exists | 30 Dec | ✅ deploy, backup, test restore and Firebase project done 2026-12-25; nightly runs confirmed 2026-12-27 | api `fc6100a` |
 | P2 | 3, 4 | API: Alembic schema, `/devices/register`, `/pair`, `/pair/redeem`, `/pairings`, token check | Tests; pairing with `curl` against a local server | 3 Jan | ✅ built, checked locally and deployed 2026-12-27 | api `8548b3d` |
 | P3 | 5 | Android: baseline engine in plain Kotlin, nightly job, "your usual day" shown on the debug screen | Values match a separate count from the phone's database | 6 Jan | ✅ built 2026-12-27; matches on an emulator with a copy of the phone's data (§7b); installed on the demo phone the same day with the same result | android `fd0a3f7` |
-| P4 | 4, 12 | Android: role selection, pairing screens, token storage, new consent text | Two phones pair; an existing Phase-2 install keeps its data and is asked for consent again | 10 Jan | ⏳ | — |
+| P4 | 4, 12 | Android: role selection, pairing screens, token storage, new consent text | Two phones pair; an existing Phase-2 install keeps its data and is asked for consent again | 10 Jan | ✅ built 2026-12-28; checked on emulators and on two real phones the same day (§7c) | android `7a67fde` |
 | P5 | 7, 11 | API `/heartbeat` and unpairing; Android sync client with retry, consent withdrawal | Deadline on the server moves after phone use; none remains after withdrawal | 13 Jan | ⏳ | — |
 | P6 | 6 | Android: deviation check, nudge notification, grace period | Shortened test window: nudge appears; a tap sends a heartbeat | 15 Jan | ⏳ | — |
 | P7 | 8, 9 | API scheduler, FCM, `/alerts`; Android caregiver push and alert list | Elder phone switched off → caregiver phone gets exactly one alert → resolved | 19 Jan | ⏳ | — |
@@ -76,15 +76,18 @@ Target dates were accepted on 2026-12-25. They leave 24 Jan free before the revi
 **If time runs short:** drop the Nice items first, then reduce P7's caregiver view to the push and
 one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the tests.
 
-### Where to resume (state on 2026-12-27)
+### Where to resume (state on 2026-12-28)
 
 1. **P1 is complete:** nightly backups of 26 and 27 December exist and `backup.log` is empty.
 2. **P2 is live.** Repeat the test restore now that tables exist
-   ([runbook](../runbooks/postgres-backup-restore.md) § E). P3 is done and on the demo phone; next,
-   start P4. Check that the baseline was calculated again during the night.
-3. **Open on the demo phone** (§7a): Autostart still reads as off (checked 2026-12-27) and must be
-   solved before P5. "Last moved" works again since 26 December, with fewer entries than before.
-4. The VM runs api `8548b3d`.
+   ([runbook](../runbooks/postgres-backup-restore.md) § E). P3 is done; the first nightly
+   baseline run on the demo phone happened on 2026-12-28 at 03:31.
+3. **P4 is done** (§7c). The demo phone is the elder's phone and is paired with the second phone, which
+   is the caregiver's, on the live backend. Next: P5.
+4. **Demo phone** (§7a): Autostart reads as allowed since 2026-12-27; the next app update shows
+   whether KinSync restarts by itself. "Last moved" works again
+   since 26 December, with fewer entries than before.
+5. The VM runs api `8548b3d`.
 
 ## 5. Design notes
 
@@ -132,6 +135,7 @@ Exact rules and numbers: [ADR-0007](../design/decisions/0007-phone-computed-chec
 | Risk | Effect | Action |
 |---|---|---|
 | Collection stops without anyone noticing, as on 7–13 Nov (§7a) | No heartbeat although the elder is well → false alert | Must be solved before P5: allow Autostart on Xiaomi, detect gaps, leave days with gaps out of the baseline |
+| The demo phone runs short of memory: on 2026-12-28 Android closed the "Install via USB" prompt within a second, and KinSync while monitoring was off | Android may also close KinSync while it monitors → no heartbeat → false alert | In P5, check over several days that the foreground service stays alive or restarts |
 | Xiaomi "Autostart" blocks restarts (open since Phase-2) | Heartbeats stop after a reboot or after Android closes the app → false alert | Restart after a reboot worked on 2026-12-25; restart after Android closes the app is unproven (§7a). Re-test in P5; add an onboarding hint |
 | Push delayed by battery saving | Late alert in the demo | High-priority FCM message; test on the real caregiver phone in P7 |
 | Little time for a large scope | Must items unfinished | Follow the cut order in §4; review progress on 10 Jan |
@@ -162,6 +166,8 @@ Exact rules and numbers: [ADR-0007](../design/decisions/0007-phone-computed-chec
 - **Autostart is off (proven 2026-12-27):** after an in-place update HyperOS refused to start KinSync
   (`MY_PACKAGE_REPLACED`: "process is not permitted to auto start"), and it stayed off until the app
   was opened. So `MIUIOP(10008): ignore` does mean that the setting is off.
+- **Autostart is on since 2026-12-27:** on 2026-12-28 the phone reports `MIUIOP(10008): allow`. A
+  restart after Android closes the app is still to be proven in P5.
 - The 03:00 start of the elder's day (ADR-0007) fits the data: unlocks between 00:00 and 03:00 are
   rare on this phone.
 
@@ -184,6 +190,33 @@ describe a real person's day.
 - **On the demo phone:** updated in place from `0.2.0-phase2` after a database backup. The upgrade to
   version 5 kept all events, and the phone calculated the same values. Until `review-4`, going back to
   the old version needs that backup, because the old app cannot open a version 5 database.
+
+## 7c. Role selection and pairing check (P4, 2026-12-28)
+
+186 unit tests pass and lint is clean. All 83 instrumented tests pass on Android 10 and on
+Android 15 emulators.
+
+End-to-end run with two emulators (Android 10 as the elder, Android 9 as the caregiver) against a
+local kinsync-api `8548b3d` with PostgreSQL 18 and TLS:
+
+| Check | Result |
+|---|---|
+| Update of the demo phone's current build with Phase-2 consent | Recorded events kept; collection stops; consent asked again; no role question; collection runs after "I agree" |
+| Elder shows a code, caregiver enters it | Both apps show the other person; the code disappears on the elder's phone |
+| Wrong code, used code | "This code does not work" |
+| Both apps restarted | Still connected |
+| Elder's app in the background | No more requests |
+| Backend stopped | Plain message; known names stay on screen |
+| Profile deleted on the backend | Caregiver is asked for a name again |
+| Stored data | Backend has role, names and the pairing only; token encrypted on the phone; no token or name in the device log |
+
+**On real phones, 2026-12-28, against the live backend:** Nithin paired the demo phone (elder) with
+the second phone (caregiver, Android 16). The demo phone was updated in place after a database backup
+and kept all 16,564 unlock and screen events. After the new consent it collects again; collection had
+paused for a few minutes. Both phones hold an encrypted registration. The caregiver's phone runs no
+monitoring service and has no activity database.
+
+"Stop monitoring" does not unpair yet; that is P5.
 
 ## 8. Decisions (2026-12-25)
 
@@ -210,6 +243,7 @@ describe a real person's day.
 | Planned | Now | Why |
 |---|---|---|
 | Days with gaps handled before P5 | Left out of the baseline already in P3 | The demo phone's app usage shows such days reliably |
+| Token in `EncryptedSharedPreferences` or the Android Keystore | Android Keystore directly | Google has deprecated `EncryptedSharedPreferences` |
 | `GET /pairings` not assigned to a step | Built in P2 | The pairing screens in P4 need it |
 | Travel mode in Phase-4 as part of pausing collection (FR-2.6) | Vacation mode in Phase-3 as its own requirement (FR-4.7); collection continues | Review III observation 3; it belongs with the baseline and the missed-heartbeat check |
 
@@ -228,6 +262,7 @@ describe a real person's day.
 | `2740803` | 2026-12-27 | Common principles v2.0.0: co-author rule |
 | `3ee249a` | 2026-12-27 | P2 recorded; P1 closed |
 | `676e592` | 2026-12-27 | P2 deploy recorded |
+| `7387daf` | 2026-12-27 | P3 recorded |
 
 ### kinsync-api
 | SHA | Date | Summary |
@@ -242,3 +277,4 @@ describe a real person's day.
 | `ddda215` | 2026-12-25 | P1: ignore the Firebase client config file |
 | `b722679` | 2026-12-27 | Co-author rule for commits |
 | `fd0a3f7` | 2026-12-27 | P3: baseline engine, database version 5 |
+| `7a67fde` | 2026-12-28 | P4: role selection, pairing screens, encrypted token, consent version 3 |

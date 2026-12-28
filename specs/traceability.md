@@ -1,6 +1,6 @@
 # KinSync — Requirements Traceability Matrix
 
-**Last updated:** 2026-12-27 (P2 registration and pairing in the API; P3 baseline engine)
+**Last updated:** 2026-12-28 (P4 role selection, pairing screens and consent text)
 
 Maps every requirement → planned phase → implementing module → evidence (tests / commits) →
 status. Update this file whenever a phase's work lands (see [../CLAUDE.md](../CLAUDE.md)).
@@ -14,9 +14,9 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 
 | ID | Summary | Phase | Module(s) | Evidence | Status |
 |---|---|---|---|---|---|
-| FR-1.1 | Elder / Caregiver role selection | 3 | and: Onboarding UI | — | ⏳ |
-| FR-1.2 | Elder generates pairing code | 3 | and: Pairing UI · api: Pairing Service | api `8548b3d`: `test_pairing.py`; app screen in P4 | 🟡 |
-| FR-1.3 | Caregiver redeems code | 3 | and: Pairing UI · api: Pairing Service | api `8548b3d`: `test_pairing.py`; app screen in P4 | 🟡 |
+| FR-1.1 | Elder / Caregiver role selection | 3 | and: Onboarding UI | P4 and `7a67fde`: `KinSyncDestinationsTest`, `PairingScreensTest`; two real phones 2026-12-28 | ✅ |
+| FR-1.2 | Elder generates pairing code | 3 | and: Pairing UI · api: Pairing Service | api `8548b3d`: `test_pairing.py`; P4 and `7a67fde`: `PairingViewModelsTest`, `PairingScreensTest`; two real phones 2026-12-28 | ✅ |
+| FR-1.3 | Caregiver redeems code | 3 | and: Pairing UI · api: Pairing Service | api `8548b3d`: `test_pairing.py`; P4 and `7a67fde`: `PairingViewModelsTest`, `PairingScreensTest`; two real phones 2026-12-28 | ✅ |
 | FR-1.4 | ≤3 caregivers per elder | 3 | api: Pairing Service | api `8548b3d`: `test_at_most_three_caregivers` | 🟡 |
 | FR-1.5 | Elder views/revokes caregivers | 3–4 | and: Pairing UI · api | — | ⏳ |
 | FR-2.1 | Capture unlock / screen on-off | 1 | and: `collector/` | and `64e3b66`; `UnlockEventDaoTest` | ✅ |
@@ -29,7 +29,7 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 | FR-2.8 | Charging + call-activity signals | 2 → 3 (moved 2026-10-09) | and: Event Collector | — | ⏳ |
 | FR-3.1 | Rolling 14-day baseline | 3 | and: Baseline Engine | and `fd0a3f7`: `UsualDayCalculatorTest`, `UsableDaysTest` | 🟡 |
 | FR-3.2 | Descriptive stats, ready after 7 days | 3 | and: Baseline Engine | and `fd0a3f7`: `UsualDayCalculatorTest`, `BaselineUpdaterTest` | 🟡 |
-| FR-3.3 | Nightly recompute | 3 | and: Baseline Engine (WorkManager) | and `fd0a3f7`: `BaselineWorkerTest`; first nightly run on the phone open | 🟡 |
+| FR-3.3 | Nightly recompute | 3 | and: Baseline Engine (WorkManager) | and `fd0a3f7`: `BaselineWorkerTest`; first nightly run on the demo phone 2026-12-28 03:31 | ✅ |
 | FR-4.1 | Periodic local deviation check | 3 | and: Deviation Detector | — | ⏳ |
 | FR-4.2 | In-app nudge | 3 | and: Deviation Detector, UI | — | ⏳ |
 | FR-4.3 | Grace period → missed | 3 | and: Deviation Detector | — | ⏳ |
@@ -43,7 +43,7 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 | FR-6.1 | Caregiver status view | 4 | and: Caregiver Dashboard | — | ⏳ |
 | FR-6.2 | Aggregated trend | 4 | and: Caregiver Dashboard | — | ⏳ |
 | FR-6.3 | Acknowledge / resolve | 3–4 | and · api: `/alerts/{id}/acknowledge` | — | ⏳ |
-| FR-7.1 | Explicit onboarding consent | 1 → 4 | and: `consent/`, onboarding UI | and `64e3b66`; Phase-2 M1: versioned consent listing every signal, re-asked after upgrade (`ConsentStateTest`, `KinSyncDestinationsTest`, `SharedPreferencesConsentManagerTest`, `ConsentScreenTest`), and `137a3fd` | 🟡 (Phase-2 signals covered) |
+| FR-7.1 | Explicit onboarding consent | 1 → 4 | and: `consent/`, onboarding UI | and `64e3b66`; Phase-2 M1: versioned consent listing every signal, re-asked after upgrade (`ConsentStateTest`, `KinSyncDestinationsTest`, `SharedPreferencesConsentManagerTest`, `ConsentScreenTest`), and `137a3fd`; P4 and `7a67fde`: version 3 also names what is sent | ✅ (agreed again on the demo phone 2026-12-28) |
 | FR-7.2 | Only derived signals leave device | 3 | and: Heartbeat Sync Client · api schema | Design: no raw-activity table ([data-model](../design/data-model.md)) | ⏳ |
 | FR-7.3 | Revoke consent stops & unpairs | 1 → 3 | and: `consent/` · api | and `64e3b66` ("Stop monitoring" stops collection; unpair pending) | 🟡 |
 | FR-8.1–8.4 | Care helper role and daily checklist | 4 | and: UI · api | — | ⏳ |
@@ -55,7 +55,7 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 | NFR-1 Privacy | all | Phase-1: only `GET /health` leaves device (`HealthApiClient`); Phase-2: every new signal (app use, movement, activity) stays in the on-device Room database, nothing new is sent | 🟡 |
 | NFR-2 Reliability | 1 → 3 | Foreground service + boot receiver (and `64e3b66`); WorkManager collection + restart after app update (and `9e67926`); Xiaomi "Autostart" blocks the automatic restarts (open); scheduler pending | 🟡 |
 | NFR-3 Battery | 2 → 4 | Not yet measured (first measurement planned in Phase-2) | ⏳ |
-| NFR-4 Security | 1 → | TLS via Caddy, ufw, key-only SSH, fail2ban, unattended-upgrades (VM); HTTPS-only base URL (`BackendConfigTest`); device tokens and rate limits: api `8548b3d`, live since 2026-12-27 | 🟡 |
+| NFR-4 Security | 1 → | TLS via Caddy, ufw, key-only SSH, fail2ban, unattended-upgrades (VM); HTTPS-only base URL (`BackendConfigTest`); device tokens and rate limits: api `8548b3d`, live since 2026-12-27; token encrypted on the phone (P4, and `7a67fde`, `EncryptedSessionStoreTest`) | 🟡 |
 | NFR-5 Compatibility | 1 | `minSdk 26` ([ADR-0003](../design/decisions/0003-android-min-sdk-26.md)) | ✅ |
 | NFR-6 Usability | 1 → 4 | Large-text M3 theme (and `64e3b66`) | 🟡 |
 | NFR-7 Maintainability | all | api: `tach` module boundaries, `qa_tools/check_sanity.sh`; and: package-per-feature | 🟡 |

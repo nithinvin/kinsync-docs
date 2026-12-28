@@ -123,9 +123,9 @@ sequenceDiagram
 
 Until the call succeeds the old deadline is still active and could cause one alert.
 
-## 4. Android onboarding (implemented, Phase-1)
+## 4. Android onboarding (Phase-1, role selection added in Phase-3)
 
-Consent → usage-access rationale (Settings deep-link) → battery-optimization allowlist
+Role selection. Caregiver: name → caregiver screen. Elder: consent → usage-access rationale (Settings deep-link) → battery-optimization allowlist
 (+ `POST_NOTIFICATIONS` on API 33+) → debug/home screen. Each permission screen re-checks its
 permission on `ON_RESUME`. Details: kinsync-android
 [`docs/design.md`](https://github.com/nithinvin/kinsync-android/blob/main/docs/design.md).

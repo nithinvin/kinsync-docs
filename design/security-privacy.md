@@ -1,6 +1,6 @@
 # KinSync — Security & Privacy Design
 
-**Last updated:** 2026-12-27
+**Last updated:** 2026-12-28
 **Requirements covered:** NFR-1 (Privacy), NFR-4 (Security), FR-7 (Consent)
 
 ## 1. Privacy by construction
@@ -11,7 +11,8 @@
 | Only derived signals (heartbeat + next check-in deadline) transmitted | Android Heartbeat Sync Client | ⏳ Phase-3 |
 | Only the latest deadline kept, no heartbeat history | `CHECK_INS` in [data-model.md](data-model.md) | ⏳ Phase-3 |
 | Vacation dates stay on the phone | [ADR-0007](decisions/0007-phone-computed-check-in-deadline.md) | ⏳ Phase-3 |
-| Consent text names what is sent: display name, push token, time of the latest heartbeat, next deadline | Versioned consent, Phase-3 text | ⏳ Phase-3 |
+| Consent text names what is sent: display name, push token, time of the latest heartbeat, next deadline | Versioned consent, version 3; the caregiver sees the same facts when entering a name | ✅ Phase-3 P4 |
+| Nothing is registered at the backend before the elder opens "My family" and enters a name | Android `pairing/` | ✅ Phase-3 P4 |
 | No raw-activity table exists on the backend | [data-model.md](data-model.md) | By design |
 | FCM used only as a wake-up relay; minimal push payload (elder name, alert type, time) | Notification Service | ⏳ Phase-3 |
 | Collection never starts without consent (also after reboot) | `BootCompletedReceiver` checks onboarding | ✅ Phase-1 |
@@ -25,7 +26,8 @@
 - `UnlockEventReceiver` is registered with `RECEIVER_NOT_EXPORTED` — no other app can trigger it.
 - Backend base URL validated as `https://` at startup (`BackendConfig.requireHttps`); cleartext
   traffic stays disabled.
-- From Phase-3: backend-issued tokens stored in `EncryptedSharedPreferences` / Android Keystore.
+- From Phase-3 P4: the backend-issued token is stored encrypted (AES-256-GCM) with a key that never
+  leaves the Android Keystore.
 - Logs never contain raw activity content or tokens.
 
 ## 3. Backend / VM
