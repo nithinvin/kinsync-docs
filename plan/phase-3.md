@@ -1,7 +1,7 @@
 # Phase-3 — Baseline, Escalation & Vacation Mode (Review IV)
 
 **Review:** Review IV, guide, 25–29 Jan 2027 (15 marks)
-**Status:** 📝 Plan approved by Nithin on 2026-12-25; P0 done; P1 done; P2 done and live; P3 done; P4 done; P5 built, waiting for deploy and phone test
+**Status:** 📝 Plan approved by Nithin on 2026-12-25; P0 done; P1 done; P2 done and live; P3 done; P4 done; P5 live on both phones, being watched for several days
 **Owners:** backend — Nithin · Android app — Sri Hasini
 **Demoed commits:** _(fill in at the review)_
 
@@ -27,11 +27,11 @@ next-stage readiness (2) · individual contribution (2). See
 | 4 | Must | **Role selection and pairing**: elder shows a code, caregiver enters it; at most three caregivers | android, api | FR-1.1–FR-1.4 | ✅ API `8548b3d`; app screens `7a67fde`, paired on two real phones 2026-12-28 |
 | 5 | Must | **Baseline engine**: rolling 14 days, ready after 7, recomputed nightly, on-device only | android | FR-3 | ✅ `fd0a3f7` |
 | 6 | Must | **Deviation detector and nudge**: "Everything OK? Tap to confirm", 30-minute grace period | android | FR-4.1–FR-4.3 | ⏳ |
-| 7 | Must | **Heartbeat sync**: only a sign of activity and the next check-in deadline leave the phone | android, api | FR-7.2, NFR-1 | 🟡 built in P5 |
+| 7 | Must | **Heartbeat sync**: only a sign of activity and the next check-in deadline leave the phone | android, api | FR-7.2, NFR-1 | ✅ live since 2026-12-28 (P5) |
 | 8 | Must | **Dead-man's switch and push**: scheduler finds missed deadlines, creates one alert, notifies all caregivers through FCM | api | FR-4.4, FR-4.5, FR-5.2, NFR-2 | ⏳ |
 | 9 | Must | **Minimal caregiver view**: receive the push, see open alerts, mark one resolved | android, api | FR-4.6, FR-6.3 | ⏳ |
 | 10 | Must | **Vacation mode**: start and end date, relaxed check, days left out of the baseline (Review III observation 3) | android | FR-4.7 (new) | ⏳ |
-| 11 | Must | **Withdrawing consent** also unpairs and cancels the deadline, so it cannot cause an alert | android, api | FR-7.3 | 🟡 built in P5 |
+| 11 | Must | **Withdrawing consent** also unpairs and cancels the deadline, so it cannot cause an alert | android, api | FR-7.3 | 🟡 live since 2026-12-28 (P5); withdrawal tested on emulators only |
 | 12 | Must | Consent text updated: what is now sent to the backend; everyone is asked again | android | FR-7.1 | ✅ `7a67fde` |
 | 13 | Must | Tests for all of the above, and a recorded end-to-end escalation test | android, api | — | ⏳ |
 | 14 | Nice | 30-day retention for raw events (Phase-2 N3) | android | NFR-1 | ⏳ |
@@ -67,7 +67,7 @@ Target dates were accepted on 2026-12-25. They leave 24 Jan free before the revi
 | P2 | 3, 4 | API: Alembic schema, `/devices/register`, `/pair`, `/pair/redeem`, `/pairings`, token check | Tests; pairing with `curl` against a local server | 3 Jan | ✅ built, checked locally and deployed 2026-12-27 | api `8548b3d` |
 | P3 | 5 | Android: baseline engine in plain Kotlin, nightly job, "your usual day" shown on the debug screen | Values match a separate count from the phone's database | 6 Jan | ✅ built 2026-12-27; matches on an emulator with a copy of the phone's data (§7b); installed on the demo phone the same day with the same result | android `fd0a3f7` |
 | P4 | 4, 12 | Android: role selection, pairing screens, token storage, new consent text | Two phones pair; an existing Phase-2 install keeps its data and is asked for consent again | 10 Jan | ✅ built 2026-12-28; checked on emulators and on two real phones the same day (§7c) | android `7a67fde` |
-| P5 | 7, 11 | API `/heartbeat` and unpairing; Android sync client with retry, consent withdrawal | Deadline on the server moves after phone use; none remains after withdrawal | 13 Jan | 🟡 built 2026-12-28; passes locally (§7d); deploy and real phones open | — |
+| P5 | 7, 11 | API `/heartbeat` and unpairing; Android sync client with retry, consent withdrawal | Deadline on the server moves after phone use; none remains after withdrawal | 13 Jan | 🟡 built 2026-12-28; deployed and on both phones the same day (§7d); several days of watching open | — |
 | P6 | 6 | Android: deviation check, nudge notification, grace period | Shortened test window: nudge appears; a tap sends a heartbeat | 15 Jan | ⏳ | — |
 | P7 | 8, 9 | API scheduler, FCM, `/alerts`; Android caregiver push and alert list | Elder phone switched off → caregiver phone gets exactly one alert → resolved | 19 Jan | ⏳ | — |
 | P8 | 10 | Android vacation mode: dates, relaxed deadline, baseline exclusion, automatic end | A late first unlock raises no alert during vacation; 24 h of silence still does | 21 Jan | ⏳ | — |
@@ -84,11 +84,11 @@ one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the te
    baseline run on the demo phone happened on 2026-12-28 at 03:31.
 3. **P4 is done** (§7c). The demo phone is the elder's phone and is paired with the second phone, which
    is the caregiver's, on the live backend. Next: P5.
-   P5 is built (§7d). Deploy the API first, then update the app on the elder's phone.
-4. **Demo phone** (§7a): Autostart reads as allowed since 2026-12-27; the next app update shows
-   whether KinSync restarts by itself. "Last moved" works again
+   P5 is deployed and on both phones (§7d). Watch the deadline for several days, then P6.
+4. **Demo phone** (§7a): Autostart reads as allowed since 2026-12-27, and KinSync
+   restarted by itself after the update of 2026-12-28. "Last moved" works again
    since 26 December, with fewer entries than before.
-5. The VM runs api `8548b3d`.
+5. The VM runs api `f64dbc5`.
 
 ## 5. Design notes
 
@@ -139,7 +139,7 @@ Exact rules and numbers: [ADR-0007](../design/decisions/0007-phone-computed-chec
 | The demo phone runs short of memory: on 2026-12-28 Android closed the "Install via USB" prompt within a second, and KinSync while monitoring was off | Android may also close KinSync while it monitors → no heartbeat → false alert | In P5, check over several days that the foreground service stays alive or restarts |
 | The first unlock after a phone restart happens before Android lets KinSync start, so it is not seen | A heartbeat is missing if the elder does not unlock the phone again before the deadline | Decide in P6 whether the start after a reboot may count as activity |
 | A phone without any screen lock may never report "unlocked" (seen on an emulator) | KinSync never learns the usual day; no protection | Check on a real phone; say so during onboarding |
-| Xiaomi "Autostart" blocks restarts (open since Phase-2) | Heartbeats stop after a reboot or after Android closes the app → false alert | Restart after a reboot worked on 2026-12-25; restart after Android closes the app is unproven (§7a). Re-test in P5; add an onboarding hint |
+| Xiaomi "Autostart" blocks restarts (open since Phase-2) | Heartbeats stop after a reboot or after Android closes the app → false alert | Restart after a reboot worked on 2026-12-25; restart after Android closes the app is unproven (§7a). With Autostart allowed, the restart after an app update works (2026-12-28). Onboarding explains the setting (P5) |
 | Push delayed by battery saving | Late alert in the demo | High-priority FCM message; test on the real caregiver phone in P7 |
 | Little time for a large scope | Must items unfinished | Follow the cut order in §4; review progress on 10 Jan |
 | Firebase credentials leak (public repos) | Others can send pushes | Service-account JSON only on the VM, never in git |
@@ -171,6 +171,8 @@ Exact rules and numbers: [ADR-0007](../design/decisions/0007-phone-computed-chec
   was opened. So `MIUIOP(10008): ignore` does mean that the setting is off.
 - **Autostart is on since 2026-12-27:** on 2026-12-28 the phone reports `MIUIOP(10008): allow`. A
   restart after Android closes the app is still to be proven in P5.
+- **Restart after an app update works (2026-12-28):** with Autostart allowed, Android started KinSync
+  about two seconds after the P5 update, and monitoring ran again without opening the app.
 - The 03:00 start of the elder's day (ADR-0007) fits the data: unlocks between 00:00 and 03:00 are
   rare on this phone.
 
@@ -219,7 +221,7 @@ and kept all 16,564 unlock and screen events. After the new consent it collects 
 paused for a few minutes. Both phones hold an encrypted registration. The caregiver's phone runs no
 monitoring service and has no activity database.
 
-"Stop monitoring" does not unpair yet; that is P5.
+"Stop monitoring" did not unpair yet at this point; P5 added it (§7d).
 
 ## 7d. Heartbeat and withdrawal check (P5, 2026-12-28)
 
@@ -243,8 +245,14 @@ past days with a first unlock around 07:06:
 on and off, because the unlock receiver was registered as "not exported". Such a phone would never have
 learned a usual day. The two real phones have newer versions and were not affected.
 
-Open: deploy the API to the VM; update the app on the elder's phone; see the deadline move on the live
-server over several days; check that KinSync keeps running on the elder's phone.
+**Live, 2026-12-28:** Nithin deployed the API (`f64dbc5`); `/health/db` is ok and `/heartbeat` refuses
+a request without a token. The demo phone was updated in place after a verified database backup and
+kept its data. After one real unlock its app shows the time of activity and the next deadline, and
+nothing is waiting to be sent, so the live server accepted the heartbeat. The caregiver's phone was
+updated too; it has no activity database and runs no monitoring service.
+
+Open: see the deadline move on the live server over several days; check that KinSync keeps running on
+the elder's phone. Withdrawal was not tried on the real phones, because it would delete their pairing.
 
 ## 8. Decisions (2026-12-25)
 
@@ -292,6 +300,7 @@ server over several days; check that KinSync keeps running on the elder's phone.
 | `676e592` | 2026-12-27 | P2 deploy recorded |
 | `7387daf` | 2026-12-27 | P3 recorded |
 | `2bc7390` | 2026-12-28 | P4 recorded |
+| `53109c5` | 2026-12-28 | P5 recorded |
 
 ### kinsync-api
 | SHA | Date | Summary |
@@ -299,7 +308,7 @@ server over several days; check that KinSync keeps running on the elder's phone.
 | `9e2c0dc` | 2026-12-25 | P1: ignore Firebase service-account keys (deployed to the VM) |
 | `fc6100a` | 2026-12-25 | P1: `backup.sh` runs from any directory (deployed 2026-12-27) |
 | `8548b3d` | 2026-12-27 | P2: schema, registration, tokens, pairing; `/health/db` answers 503 when PostgreSQL is down (deployed 2026-12-27) |
-| `f64dbc5` | 2026-12-28 | P5: heartbeat and consent withdrawal (not deployed yet) |
+| `f64dbc5` | 2026-12-28 | P5: heartbeat and consent withdrawal (deployed 2026-12-28) |
 
 ### kinsync-android
 | SHA | Date | Summary |

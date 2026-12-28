@@ -1,6 +1,6 @@
 # KinSync — Requirements Traceability Matrix
 
-**Last updated:** 2026-12-28 (P4 pairing; P5 heartbeat and withdrawal built)
+**Last updated:** 2026-12-28 (P4 pairing; P5 heartbeat and withdrawal live)
 
 Maps every requirement → planned phase → implementing module → evidence (tests / commits) →
 status. Update this file whenever a phase's work lands (see [../CLAUDE.md](../CLAUDE.md)).
@@ -44,8 +44,8 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 | FR-6.2 | Aggregated trend | 4 | and: Caregiver Dashboard | — | ⏳ |
 | FR-6.3 | Acknowledge / resolve | 3–4 | and · api: `/alerts/{id}/acknowledge` | — | ⏳ |
 | FR-7.1 | Explicit onboarding consent | 1 → 4 | and: `consent/`, onboarding UI | and `64e3b66`; Phase-2 M1: versioned consent listing every signal, re-asked after upgrade (`ConsentStateTest`, `KinSyncDestinationsTest`, `SharedPreferencesConsentManagerTest`, `ConsentScreenTest`), and `137a3fd`; P4 and `7a67fde`: version 3 also names what is sent | ✅ (agreed again on the demo phone 2026-12-28) |
-| FR-7.2 | Only derived signals leave device | 3 | and: Heartbeat Sync Client · api schema | No raw-activity table ([data-model](../design/data-model.md)); P5: `test_check_ins.py`, `CheckInDeadlineTest`, `HeartbeatSenderTest`; deploy open | 🟡 |
-| FR-7.3 | Revoke consent stops & unpairs | 1 → 3 | and: `consent/` · api | and `64e3b66` ("Stop monitoring" stops collection); P5: `test_elder_withdraws_everything`, `PairingRepositoryTest`; deploy open | 🟡 |
+| FR-7.2 | Only derived signals leave device | 3 | and: Heartbeat Sync Client · api schema | No raw-activity table ([data-model](../design/data-model.md)); P5: `test_check_ins.py`, `CheckInDeadlineTest`, `HeartbeatSenderTest`; live 2026-12-28 (and `613584e`, api `f64dbc5`) | ✅ |
+| FR-7.3 | Revoke consent stops & unpairs | 1 → 3 | and: `consent/` · api | and `64e3b66` ("Stop monitoring" stops collection); P5: `test_elder_withdraws_everything`, `PairingRepositoryTest`; live 2026-12-28 (and `613584e`, api `f64dbc5`), withdrawal tried on emulators only | 🟡 |
 | FR-8.1–8.4 | Care helper role and daily checklist | 4 | and: UI · api | — | ⏳ |
 
 ## Non-functional requirements
@@ -53,7 +53,7 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 | ID | Phase | Evidence | Status |
 |---|---|---|---|
 | NFR-1 Privacy | all | Phase-1: only `GET /health` leaves device (`HealthApiClient`); Phase-2: every new signal (app use, movement, activity) stays in the on-device Room database, nothing new is sent | 🟡 |
-| NFR-2 Reliability | 1 → 3 | Foreground service + boot receiver (and `64e3b66`); WorkManager collection + restart after app update (and `9e67926`); Xiaomi "Autostart" blocks the automatic restarts (open); scheduler pending | 🟡 |
+| NFR-2 Reliability | 1 → 3 | Foreground service + boot receiver (and `64e3b66`); WorkManager collection + restart after app update (and `9e67926`); restart after an update works on Xiaomi once "Autostart" is allowed (2026-12-28), restart after Android closes the app unproven; scheduler pending | 🟡 |
 | NFR-3 Battery | 2 → 4 | Not yet measured (first measurement planned in Phase-2) | ⏳ |
 | NFR-4 Security | 1 → | TLS via Caddy, ufw, key-only SSH, fail2ban, unattended-upgrades (VM); HTTPS-only base URL (`BackendConfigTest`); device tokens and rate limits: api `8548b3d`, live since 2026-12-27; token encrypted on the phone (P4, and `7a67fde`, `EncryptedSessionStoreTest`) | 🟡 |
 | NFR-5 Compatibility | 1 | `minSdk 26` ([ADR-0003](../design/decisions/0003-android-min-sdk-26.md)) | ✅ |
