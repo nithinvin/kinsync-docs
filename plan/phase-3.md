@@ -1,7 +1,7 @@
 # Phase-3 — Baseline, Escalation & Vacation Mode (Review IV)
 
 **Review:** Review IV, guide, 25–29 Jan 2027 (15 marks)
-**Status:** 📝 Plan approved by Nithin on 2026-12-25; P0 done; P1 done; P2 done and live; P3 done; P4 done; P5 live on both phones, being watched for several days; P6 on the demo phone, first real question still to be seen
+**Status:** 🟡 Plan approved by Nithin on 2026-12-25; P0 done; P1 done; P2 done and live; P3 done; P4 done; P5 live on both phones, being watched for several days; P6 on the demo phone, first real question still to be seen
 **Owners:** backend — Nithin · Android app — Sri Hasini
 **Demoed commits:** _(fill in at the review)_
 
@@ -67,7 +67,7 @@ Target dates were accepted on 2026-12-25. They leave 24 Jan free before the revi
 | P2 | 3, 4 | API: Alembic schema, `/devices/register`, `/pair`, `/pair/redeem`, `/pairings`, token check | Tests; pairing with `curl` against a local server | 3 Jan | ✅ built, checked locally and deployed 2026-12-27 | api `8548b3d` |
 | P3 | 5 | Android: baseline engine in plain Kotlin, nightly job, "your usual day" shown on the debug screen | Values match a separate count from the phone's database | 6 Jan | ✅ built 2026-12-27; matches on an emulator with a copy of the phone's data (§7b); installed on the demo phone the same day with the same result | android `fd0a3f7` |
 | P4 | 4, 12 | Android: role selection, pairing screens, token storage, new consent text | Two phones pair; an existing Phase-2 install keeps its data and is asked for consent again | 10 Jan | ✅ built 2026-12-28; checked on emulators and on two real phones the same day (§7c) | android `7a67fde` |
-| P5 | 7, 11 | API `/heartbeat` and unpairing; Android sync client with retry, consent withdrawal | Deadline on the server moves after phone use; none remains after withdrawal | 13 Jan | 🟡 built 2026-12-28; deployed and on both phones the same day (§7d); several days of watching open | — |
+| P5 | 7, 11 | API `/heartbeat` and unpairing; Android sync client with retry, consent withdrawal | Deadline on the server moves after phone use; none remains after withdrawal | 13 Jan | 🟡 built 2026-12-28; deployed and on both phones the same day (§7d); several days of watching open | api `f64dbc5`, android `613584e` |
 | P6 | 6 | Android: deviation check, nudge notification, grace period | Shortened test window: nudge appears; a tap sends a heartbeat | 15 Jan | 🟡 built 2026-12-28; passes on emulators, installed on the demo phone the same day (§7e); first real question open | android `127872b` |
 | P7 | 8, 9 | API scheduler, FCM, `/alerts`; Android caregiver push and alert list | Elder phone switched off → caregiver phone gets exactly one alert → resolved | 19 Jan | ⏳ | — |
 | P8 | 10 | Android vacation mode: dates, relaxed deadline, baseline exclusion, automatic end | A late first unlock raises no alert during vacation; 24 h of silence still does | 21 Jan | ⏳ | — |
@@ -78,18 +78,42 @@ one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the te
 
 ### Where to resume (state on 2026-12-28)
 
-1. **P1 is complete:** nightly backups of 26 and 27 December exist and `backup.log` is empty.
-2. **P2 is live.** Repeat the test restore now that tables exist
-   ([runbook](../runbooks/postgres-backup-restore.md) § E). P3 is done; the first nightly
-   baseline run on the demo phone happened on 2026-12-28 at 03:31.
-3. **P4 is done** (§7c). The demo phone is the elder's phone and is paired with the second phone, which
-   is the caregiver's, on the live backend. Next: P5.
-   P5 is deployed and on both phones (§7d). Watch the deadline for several days.
-   P6 is on the elder's phone (§7e); next: see one real question there, then P7.
-4. **Demo phone** (§7a): Autostart reads as allowed since 2026-12-27, and KinSync
-   restarted by itself after the update of 2026-12-28. "Last moved" works again
-   since 26 December, with fewer entries than before.
-5. The VM runs api `f64dbc5`.
+**Next step: P7**, starting with the backend part on the development machine. P0 to P6 are built. The VM
+runs api `f64dbc5`. The elder's phone (the demo phone) runs android `127872b`; the caregiver's phone runs
+`613584e` and needs the new build only in P7.
+
+**P7, family alert** (contract: [api-contract.md](../design/api-contract.md) §4 and §5):
+
+| Part | To build |
+|---|---|
+| API | Check for passed deadlines every minute; exactly one alert per missed deadline, also after a restart; wait 15 minutes after a service start |
+| API | Push to every linked caregiver through FCM, with retries |
+| API | `GET /alerts`, `GET /alerts/{id}`, `POST /alerts/{id}/acknowledge`, `PUT /devices/me/push-token` |
+| Android (caregiver) | Firebase, notification permission, send the push token; show the push; alert list and detail with "Resolve" |
+| Nithin | Put the Firebase service-account key on the VM (never in git), deploy, test with both phones |
+
+**P8, vacation mode** (rules: ADR-0007): screen for start and end date (at most 14 days); question after
+24 h without activity; vacation days left out of the baseline; automatic or early end; tell the elder
+while a change has not reached the server; look at the case with fewer than 7 usable days left (§7).
+
+**P9, review preparation:** full run-through on both phones with times; demo script with the short-window
+build; feature map and trackers; tag `review-4` in both code repos; topics for the guide (neck and eye
+strain, care helper).
+
+**Open checks, none of them blocks P7:**
+
+- [ ] Demo phone: the deadline moves every day after the first unlock (watch for several days).
+- [ ] Demo phone: one real "Everything OK?" question, with sound, answered with "I'm OK".
+- [ ] Demo phone: a restart in the morning before the first unlock causes a heartbeat.
+- [ ] Demo phone: KinSync restarts after Android closes it for lack of memory.
+- [ ] Caregiver's phone: the elder is listed exactly once.
+- [ ] VM: repeat the test restore now that tables exist
+      ([runbook](../runbooks/postgres-backup-restore.md) § E).
+- [ ] noip.com: confirm the hostname by 2027-01-23, just before the review
+      ([runbook](../runbooks/dns-noip.md)).
+
+**Installing on the demo phone:** unlock it first and tap "Install" at once; while it is locked, HyperOS
+refuses with `INSTALL_FAILED_USER_RESTRICTED`. Verify the database backup before starting the install.
 
 ## 5. Design notes
 
@@ -337,6 +361,7 @@ before the first unlock, to see the heartbeat it should cause.
 | `53109c5` | 2026-12-28 | P5 recorded |
 | `5f9899e` | 2026-12-28 | P5 deploy and first live heartbeat |
 | `0af89c1` | 2026-12-28 | P6 recorded |
+| `ade07bd` | 2026-12-28 | P6 on the demo phone, reboot test |
 
 ### kinsync-api
 | SHA | Date | Summary |
