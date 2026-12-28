@@ -1,7 +1,7 @@
 # Phase-3 — Baseline, Escalation & Vacation Mode (Review IV)
 
 **Review:** Review IV, guide, 25–29 Jan 2027 (15 marks)
-**Status:** 📝 Plan approved by Nithin on 2026-12-25; P0 done; P1 done; P2 done and live; P3 done; P4 done; P5 live on both phones, being watched for several days; P6 built, waiting for the phone test
+**Status:** 📝 Plan approved by Nithin on 2026-12-25; P0 done; P1 done; P2 done and live; P3 done; P4 done; P5 live on both phones, being watched for several days; P6 on the demo phone, first real question still to be seen
 **Owners:** backend — Nithin · Android app — Sri Hasini
 **Demoed commits:** _(fill in at the review)_
 
@@ -68,7 +68,7 @@ Target dates were accepted on 2026-12-25. They leave 24 Jan free before the revi
 | P3 | 5 | Android: baseline engine in plain Kotlin, nightly job, "your usual day" shown on the debug screen | Values match a separate count from the phone's database | 6 Jan | ✅ built 2026-12-27; matches on an emulator with a copy of the phone's data (§7b); installed on the demo phone the same day with the same result | android `fd0a3f7` |
 | P4 | 4, 12 | Android: role selection, pairing screens, token storage, new consent text | Two phones pair; an existing Phase-2 install keeps its data and is asked for consent again | 10 Jan | ✅ built 2026-12-28; checked on emulators and on two real phones the same day (§7c) | android `7a67fde` |
 | P5 | 7, 11 | API `/heartbeat` and unpairing; Android sync client with retry, consent withdrawal | Deadline on the server moves after phone use; none remains after withdrawal | 13 Jan | 🟡 built 2026-12-28; deployed and on both phones the same day (§7d); several days of watching open | — |
-| P6 | 6 | Android: deviation check, nudge notification, grace period | Shortened test window: nudge appears; a tap sends a heartbeat | 15 Jan | 🟡 built 2026-12-28; passes on emulators (§7e); demo phone open | — |
+| P6 | 6 | Android: deviation check, nudge notification, grace period | Shortened test window: nudge appears; a tap sends a heartbeat | 15 Jan | 🟡 built 2026-12-28; passes on emulators, installed on the demo phone the same day (§7e); first real question open | android `127872b` |
 | P7 | 8, 9 | API scheduler, FCM, `/alerts`; Android caregiver push and alert list | Elder phone switched off → caregiver phone gets exactly one alert → resolved | 19 Jan | ⏳ | — |
 | P8 | 10 | Android vacation mode: dates, relaxed deadline, baseline exclusion, automatic end | A late first unlock raises no alert during vacation; 24 h of silence still does | 21 Jan | ⏳ | — |
 | P9 | 13 | Full run-through, demo script, feature map for Review IV, trackers, tag `review-4` in both code repos | End-to-end test recorded with times | 23 Jan | ⏳ | — |
@@ -85,7 +85,7 @@ one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the te
 3. **P4 is done** (§7c). The demo phone is the elder's phone and is paired with the second phone, which
    is the caregiver's, on the live backend. Next: P5.
    P5 is deployed and on both phones (§7d). Watch the deadline for several days.
-   P6 is built (§7e); next: install it on the elder's phone, then P7.
+   P6 is on the elder's phone (§7e); next: see one real question there, then P7.
 4. **Demo phone** (§7a): Autostart reads as allowed since 2026-12-27, and KinSync
    restarted by itself after the update of 2026-12-28. "Last moved" works again
    since 26 December, with fewer entries than before.
@@ -138,9 +138,9 @@ Exact rules and numbers: [ADR-0007](../design/decisions/0007-phone-computed-chec
 |---|---|---|
 | Collection stops without anyone noticing, as on 7–13 Nov (§7a) | No heartbeat although the elder is well → false alert | Must be solved before P5: allow Autostart on Xiaomi, detect gaps, leave days with gaps out of the baseline |
 | The demo phone runs short of memory: on 2026-12-28 Android closed the "Install via USB" prompt within a second, and KinSync while monitoring was off | Android may also close KinSync while it monitors → no heartbeat → false alert | In P5, check over several days that the foreground service stays alive or restarts |
-| The first unlock after a phone restart happens before Android lets KinSync start, so it is not seen | A heartbeat is missing if the elder does not unlock the phone again before the deadline | Solved in P6: it counts if the phone has a PIN, pattern or password and is unlocked when KinSync starts. On the demo phone KinSync starts about three minutes after the reboot; if the phone is locked again by then, the next unlock counts |
+| The first unlock after a phone restart happens before Android lets KinSync start, so it is not seen | A heartbeat is missing if the elder does not unlock the phone again before the deadline | Solved in P6: it counts if the phone has a PIN, pattern or password and is unlocked when KinSync starts. On the demo phone KinSync started a little over a minute after the PIN on 2026-12-28 (about three minutes on 2026-12-25); if the phone is locked again by then, the next unlock counts |
 | A phone without any screen lock may never report "unlocked" (seen on an emulator) | KinSync never learns the usual day; no protection | Check on a real phone; say so during onboarding |
-| Xiaomi "Autostart" blocks restarts (open since Phase-2) | Heartbeats stop after a reboot or after Android closes the app → false alert | Restart after a reboot worked on 2026-12-25; restart after Android closes the app is unproven (§7a). With Autostart allowed, the restart after an app update works (2026-12-28). Onboarding explains the setting (P5) |
+| Xiaomi "Autostart" blocks restarts (open since Phase-2) | Heartbeats stop after a reboot or after Android closes the app → false alert | Restart after a reboot worked on 2026-12-25 and, with Autostart allowed, on 2026-12-28; restart after Android closes the app is unproven (§7a). With Autostart allowed, the restart after an app update works (2026-12-28). Onboarding explains the setting (P5) |
 | HyperOS may delay or hide the nudge | The elder is not asked before the family is told | Check on the demo phone: sound, lock screen, time of arrival |
 | The usual day is forgotten because fewer than 7 usable days are left | No heartbeat can be sent, although an old deadline is still open → one false alert | Rare; look at it together with vacation mode in P8 |
 | Push delayed by battery saving | Late alert in the demo | High-priority FCM message; test on the real caregiver phone in P7 |
@@ -279,7 +279,14 @@ question is due after 60 s and the second one after 120 s):
 Times in minutes for a demo: build with `-PKINSYNC_TEST_WINDOW_MINUTES=2`. The app then says "Test
 version". Install the normal build again afterwards.
 
-Open: the same on the demo phone, where HyperOS may treat alarms and notifications differently.
+**Demo phone, 2026-12-28:** updated in place after a verified database backup. Android allows the exact
+alarm because of the battery exemption. After a restart and one PIN entry KinSync started by itself
+within about 75 seconds, without anyone opening it; the phone was still unlocked, so the unlock would
+have counted. The registration was kept and the alarm was set again. No new heartbeat was due, because
+that day had already been reported. The phone was connected by USB during the test.
+
+Open: one real question on the demo phone, where HyperOS may delay or hide it; a restart in the morning
+before the first unlock, to see the heartbeat it should cause.
 
 ## 8. Decisions (2026-12-25)
 
@@ -329,6 +336,7 @@ Open: the same on the demo phone, where HyperOS may treat alarms and notificatio
 | `2bc7390` | 2026-12-28 | P4 recorded |
 | `53109c5` | 2026-12-28 | P5 recorded |
 | `5f9899e` | 2026-12-28 | P5 deploy and first live heartbeat |
+| `0af89c1` | 2026-12-28 | P6 recorded |
 
 ### kinsync-api
 | SHA | Date | Summary |
