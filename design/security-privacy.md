@@ -1,6 +1,6 @@
 # KinSync — Security & Privacy Design
 
-**Last updated:** 2026-12-28
+**Last updated:** 2026-12-29
 **Requirements covered:** NFR-1 (Privacy), NFR-4 (Security), FR-7 (Consent)
 
 ## 1. Privacy by construction
@@ -14,7 +14,7 @@
 | Consent text names what is sent: display name, push token, time of the latest heartbeat, next deadline | Versioned consent, version 3; the caregiver sees the same facts when entering a name | ✅ Phase-3 P4 |
 | Nothing is registered at the backend before the elder opens "My family" and enters a name | Android `pairing/` | ✅ Phase-3 P4 |
 | No raw-activity table exists on the backend | [data-model.md](data-model.md) | By design |
-| FCM used only as a wake-up relay; minimal push payload (elder name, alert type, time) | Notification Service | ⏳ Phase-3 |
+| FCM used only as a wake-up relay; minimal push payload (elder name, alert type, time) | api `internal/push.py` | 🟡 built 2026-12-29, not deployed |
 | Collection never starts without consent (also after reboot) | `BootCompletedReceiver` checks onboarding | ✅ Phase-1 |
 | Consent re-asked when the list of collected signals changes; new signals start only after it | Versioned consent (`CURRENT_CONSENT_VERSION`), `ConsentState.isConsentCurrent` | 🟡 Phase-2 M1 |
 | Monitoring notification always visible (never hidden) | `MonitoringService` | ✅ Phase-1 |
@@ -51,7 +51,7 @@
 | Device-bound bearer tokens: 256-bit random, only the SHA-256 hash stored | ✅ since 2026-12-27 |
 | Rate limits on registration and pairing-code attempts ([api-contract.md](api-contract.md) §4) | ✅ since 2026-12-27 |
 | Pairing codes: 10 minutes, one use, same answer for wrong and expired codes | ✅ since 2026-12-27 |
-| Alerts readable only by linked caregivers (`404` otherwise) | ⏳ Phase-3 |
+| Alerts readable only by linked caregivers (`404` otherwise) | 🟡 built 2026-12-29, not deployed |
 | FCM service-account JSON only on the VM (mode 600), never in git | ⏳ Phase-3 |
 | Nightly `pg_dump` backups (peer auth, no stored password) + tested restore | ✅ since 2026-12-26 — [runbook](../runbooks/postgres-backup-restore.md) |
 

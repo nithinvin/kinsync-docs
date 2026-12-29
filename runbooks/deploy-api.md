@@ -8,6 +8,7 @@ migration (`0001`) after a manual backup.
 - **A.** First install on a fresh VM (after [vm-provisioning-and-hardening.md](vm-provisioning-and-hardening.md)).
 - **B.** Deploying a new version from `main` (or a tag).
 - **C.** Rolling back to the previous known-good tag.
+- **D.** Installing or replacing the Firebase key for push notifications.
 
 ## Prerequisites
 - SSH access as `<admin-user>` (sudo).
@@ -77,6 +78,31 @@ sudo systemctl restart kinsync-api.service
 ```
 Then run **Verify**.
 
+## D. Firebase key for push notifications
+*Not yet run on the VM (written 2026-12-29).* Needs an api version with P7. The key lets anyone send
+pushes in the name of KinSync: never put it in git, chat or email.
+
+1. Firebase console → Project settings → Service accounts → **Generate new private key**.
+2. On your computer, copy it to your home directory on the VM and delete the download:
+   ```bash
+   scp <downloaded-key>.json <admin-user>@kinsync.ddns.net:fcm-key.json
+   rm <downloaded-key>.json
+   ```
+3. On the VM, as `<admin-user>`:
+   ```bash
+   chmod 600 ~/fcm-key.json
+   sudo install -o kinsync -g kinsync -m 600 ~/fcm-key.json /opt/kinsync-api/fcm-service-account.json
+   rm ~/fcm-key.json
+   sudo -u kinsync -H nano /opt/kinsync-api/.env
+   # add: FCM_CREDENTIALS_FILE=/opt/kinsync-api/fcm-service-account.json
+   sudo systemctl restart kinsync-api.service
+   sudo -u kinsync -H git -C /opt/kinsync-api status --short   # must stay empty (the file is ignored)
+   ```
+4. Run **Verify**. The log must not contain `FCM_CREDENTIALS_FILE is not set`.
+
+To replace a key, repeat the steps and then delete the old key in the Google Cloud console
+(IAM → Service accounts → Keys). New alerts are created only 15 minutes after each service start.
+
 ## Troubleshooting
 - `This account is currently not available.`: `kinsync` is a service account without a login shell
   (seen on the VM on 2026-12-25), so `sudo -i` and `su -` fail. Use `sudo -u kinsync -H <command>`.
@@ -86,6 +112,11 @@ Then run **Verify**.
   `git -c safe.directory=/opt/kinsync-api -C /opt/kinsync-api log -1 --oneline`.
 - Service fails to start → `journalctl -u kinsync-api.service -n 100`. A `ValidationError` from
   pydantic means `.env` is missing a required value (`DATABASE_URL`).
+- `PushConfigurationError` or a `ValidationError` for `fcm_credentials_file` at the start: the key file
+  is missing, unreadable for `kinsync` or not a service-account key. Repeat section D, or remove
+  `FCM_CREDENTIALS_FILE` from `.env` to run without pushes.
+- `Push of alert ... failed ... RefreshError` in the log: Google refuses the key (deleted key or wrong
+  clock on the VM).
 - `/health/db` 503 → [health-check-failures.md](health-check-failures.md).
 - `PermissionError` on `~/.postgresql/...` under systemd → `ProtectHome=true` interaction; fixed
   in api `e5f0ca1` by disabling client SSL for loopback. Don't remove that without re-testing.

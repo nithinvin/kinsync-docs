@@ -1,6 +1,6 @@
 # KinSync — Requirements Traceability Matrix
 
-**Last updated:** 2026-12-28 (P4 pairing; P5 heartbeat and withdrawal live; P6 nudge built)
+**Last updated:** 2026-12-29 (P5 heartbeat and withdrawal live; P6 nudge built; P7 backend built)
 
 Maps every requirement → planned phase → implementing module → evidence (tests / commits) →
 status. Update this file whenever a phase's work lands (see [../CLAUDE.md](../CLAUDE.md)).
@@ -33,16 +33,16 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 | FR-4.1 | Periodic local deviation check | 3 | and: `heartbeat/` (`Nudge`, `NudgePlan`) | P6: `NudgeTest`, `CheckInRulesTest`; demo phone open | 🟡 |
 | FR-4.2 | In-app nudge | 3 | and: `heartbeat/`, summary screen | P6: `SystemNudgeNotifierTest`, `SummaryContentTest`; demo phone open | 🟡 |
 | FR-4.3 | Grace period → missed | 3 | and: `heartbeat/` | P6: `NudgeTest`; demo phone open | 🟡 |
-| FR-4.4 | Backend dead-man's switch | 3 | api: Scheduler | — | ⏳ |
-| FR-4.5 | Push to all caregivers | 3 | api: Notification Service (FCM) | — | ⏳ |
-| FR-4.6 | Alert visible until resolved | 3–4 | api: alerts · and: Caregiver UI | — | ⏳ |
+| FR-4.4 | Backend dead-man's switch | 3 | api: `internal/scheduler.py`, `escalation.py` | P7: `test_escalation.py`, `test_scheduler.py`; not deployed | 🟡 |
+| FR-4.5 | Push to all caregivers | 3 | api: `internal/escalation.py`, `push.py` | P7: `test_escalation.py`; real push open | 🟡 |
+| FR-4.6 | Alert visible until resolved | 3–4 | api: `internal/alerts.py` · and: Caregiver UI | P7: `test_alerts.py`, `test_check_ins.py`; app open | 🟡 |
 | FR-4.7 | Vacation mode | 3 | and: Baseline Engine, Deviation Detector, UI | — | ⏳ |
-| FR-5.1 | Register push token | 3 | and · api: `/devices/register` | — | ⏳ |
-| FR-5.2 | Minimal-context push | 3 | api: Notification Service | — | ⏳ |
+| FR-5.1 | Register push token | 3 | and · api: `/devices/register`, `/devices/me/push-token` | P7: `test_devices.py`; app open | 🟡 |
+| FR-5.2 | Minimal-context push | 3 | api: `internal/push.py` | P7: `test_push.py`; real push open | 🟡 |
 | FR-5.3 | SMS fallback | later | api | — | ➖ |
 | FR-6.1 | Caregiver status view | 4 | and: Caregiver Dashboard | — | ⏳ |
 | FR-6.2 | Aggregated trend | 4 | and: Caregiver Dashboard | — | ⏳ |
-| FR-6.3 | Acknowledge / resolve | 3–4 | and · api: `/alerts/{id}/acknowledge` | — | ⏳ |
+| FR-6.3 | Acknowledge / resolve | 3–4 | and · api: `/alerts/{id}/acknowledge` | P7: `test_alerts.py`; app open | 🟡 |
 | FR-7.1 | Explicit onboarding consent | 1 → 4 | and: `consent/`, onboarding UI | and `64e3b66`; Phase-2 M1: versioned consent listing every signal, re-asked after upgrade (`ConsentStateTest`, `KinSyncDestinationsTest`, `SharedPreferencesConsentManagerTest`, `ConsentScreenTest`), and `137a3fd`; P4 and `7a67fde`: version 3 also names what is sent | ✅ (agreed again on the demo phone 2026-12-28) |
 | FR-7.2 | Only derived signals leave device | 3 | and: Heartbeat Sync Client · api schema | No raw-activity table ([data-model](../design/data-model.md)); P5: `test_check_ins.py`, `CheckInDeadlineTest`, `HeartbeatSenderTest`; live 2026-12-28 (and `613584e`, api `f64dbc5`) | ✅ |
 | FR-7.3 | Revoke consent stops & unpairs | 1 → 3 | and: `consent/` · api | and `64e3b66` ("Stop monitoring" stops collection); P5: `test_elder_withdraws_everything`, `PairingRepositoryTest`; live 2026-12-28 (and `613584e`, api `f64dbc5`), withdrawal tried on emulators only | 🟡 |

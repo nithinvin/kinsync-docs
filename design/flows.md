@@ -60,8 +60,11 @@ sequenceDiagram
 - The scheduler waits 15 minutes after a service start before creating alerts, so phones can deliver
   heartbeats that failed while the backend was down. After a longer outage a false alert is still
   possible.
-- A push is tried at most 10 times, with growing pauses. A token that FCM reports as unregistered is
+- A push is tried at most 10 times, with growing pauses
+  ([api-contract.md](api-contract.md) §5). A token that FCM reports as unregistered is
   deleted. The alert is always visible in the caregiver app, even if the push fails.
+- A push that has not been delivered is dropped once the alert is resolved or the elder is active
+  again, because "no sign of activity" would then be wrong.
 
 ## 3. Alert Lifecycle
 

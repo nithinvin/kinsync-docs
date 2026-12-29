@@ -1,11 +1,12 @@
 # KinSync — Data Model
 
-**Version:** 0.2 (Phase-3 schema specified 2026-12-25)
+**Version:** 0.2 (Phase-3 schema specified 2026-12-25; retry time added 2026-12-29)
 
 ## 1. Backend (PostgreSQL) — target schema
 
 Created by the first Alembic migration in kinsync-api (`migrations/versions/0001_phase_3_schema.py`,
-run on the VM on 2026-12-27).
+run on the VM on 2026-12-27). Migration `0002_push_retry_time.py` adds
+`alert_deliveries.next_attempt_at` (P7).
 
 ```mermaid
 erDiagram
@@ -62,6 +63,7 @@ erDiagram
         uuid alert_id PK
         uuid caregiver_id PK
         int attempts
+        datetime next_attempt_at
         datetime sent_at
     }
 ```
@@ -73,7 +75,8 @@ erDiagram
 | No duplicate pairing | Unique (`elder_id`, `caregiver_id`) |
 | At most three caregivers | Checked while the elder's profile row is locked |
 | One alert per missed deadline | Unique (`elder_id`, `missed_deadline_at`) |
-| Scheduler query stays fast | Index on `check_ins.next_deadline_at` |
+| Scheduler queries stay fast | Indexes on `check_ins.next_deadline_at` and `alert_deliveries.next_attempt_at` |
+| A push is tried at most 10 times | `attempts` is counted before each try; `next_attempt_at` is empty once the push was sent or given up |
 | Withdrawing removes everything | Foreign keys to `profiles` use `ON DELETE CASCADE`; `alerts.resolved_by` uses `SET NULL` |
 
 **Changes from the version shown at Review II:**

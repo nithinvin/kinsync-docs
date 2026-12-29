@@ -1,7 +1,7 @@
 # KinSync — API Contract (kinsync-api ↔ kinsync-android)
 
 **Base URL (production):** `https://kinsync.ddns.net`
-**Last updated:** 2026-12-28 (heartbeat and withdrawal live)
+**Last updated:** 2026-12-29 (alerts and push token built, not deployed)
 
 This is the single source of truth for the HTTP interface between the two code repos. Change
 this file **first**, in the same phase, before changing either implementation. FastAPI's live
@@ -25,15 +25,15 @@ OpenAPI schema (`/docs`, `/openapi.json`) must agree with this file.
 | GET | `/health` | Liveness check | 1 | ✅ live |
 | GET | `/health/db` | Confirms DB connectivity | 1 | ✅ live |
 | POST | `/devices/register` | Create a profile for this phone and issue its token | 3 | ✅ live |
-| PUT | `/devices/me/push-token` | Store or replace the FCM token | 3 | 📝 |
+| PUT | `/devices/me/push-token` | Store or replace the FCM token | 3 | 🟡 built, not deployed |
 | DELETE | `/devices/me` | Withdraw: delete the profile and everything linked to it | 3 | ✅ live |
 | POST | `/pair` | Elder requests a pairing code | 3 | ✅ live |
 | POST | `/pair/redeem` | Caregiver redeems a pairing code | 3 | ✅ live |
 | GET | `/pairings` | List the profiles linked to the caller | 3 | ✅ live |
 | POST | `/heartbeat` | Elder app reports activity and the next deadline | 3 | ✅ live |
-| GET | `/alerts` | Caregiver lists alerts for their linked elder(s) | 3 | 📝 |
-| GET | `/alerts/{id}` | Alert detail | 3 | 📝 |
-| POST | `/alerts/{id}/acknowledge` | Caregiver resolves an alert | 3 | 📝 |
+| GET | `/alerts` | Caregiver lists alerts for their linked elder(s) | 3 | 🟡 built, not deployed |
+| GET | `/alerts/{id}` | Alert detail | 3 | 🟡 built, not deployed |
+| POST | `/alerts/{id}/acknowledge` | Caregiver resolves an alert | 3 | 🟡 built, not deployed |
 
 ## 3. Implemented endpoint details
 
@@ -77,7 +77,8 @@ Rate limits answer `429` with a `Retry-After` header in seconds.
 
 ### `PUT /devices/me/push-token`
 - Auth: any role. Request: `{"fcm_token": "<token>"}` → `204 No Content`.
-- Called whenever Firebase issues a new token.
+- Called whenever Firebase issues a new token. Limits for `fcm_token` as in `/devices/register`, but
+  it is required.
 
 ### `DELETE /devices/me`
 - Auth: any role. `204 No Content`.
@@ -154,6 +155,13 @@ Sent once per alert to each linked caregiver, with high priority (FR-5.2).
 |---|---|
 | Title | `No sign of activity from Amma` |
 | Body | `KinSync expected activity by now. Please check on them.` |
-| Data | `alert_id`, `alert_type` = `no_activity`, `created_at` |
+| Data | `alert_id`, `alert_type` = `no_activity`, `created_at` (all strings) |
+| Android channel | `family_alerts`; the app must create it before the first push |
+| Android tag | The `alert_id`, so a push that arrives twice shows only one notification |
 
 The app opens the alert from `alert_id` and loads the details from the API.
+
+A failed push is tried again after 1, 2, 4, 8, 15, 30, 60, 120 and 240 minutes, so at most 10 times
+over about 8 hours. It is no longer tried once the alert is resolved or the elder is active again; the
+alert itself stays in `GET /alerts`. A caregiver without a push token gets the push as soon as the app
+sends one, under the same conditions.
