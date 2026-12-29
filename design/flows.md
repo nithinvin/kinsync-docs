@@ -52,8 +52,8 @@ sequenceDiagram
         end
         S->>F: Try failed pushes again
     end
-    C->>A: GET /alerts/{id}
-    A-->>C: Alert detail
+    C->>A: GET /alerts?status=open, then resolved
+    A-->>C: Alerts of all linked elders
     C->>A: POST /alerts/{id}/acknowledge
 ```
 

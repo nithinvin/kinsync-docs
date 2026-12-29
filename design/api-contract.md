@@ -159,7 +159,8 @@ Sent once per alert to each linked caregiver, with high priority (FR-5.2).
 | Android channel | `family_alerts`; the app must create it before the first push |
 | Android tag | The `alert_id`, so a push that arrives twice shows only one notification |
 
-The app opens the alert from `alert_id` and loads the details from the API.
+The app opens the caregiver screen, which loads all open and resolved alerts from the API. It uses
+`alert_id` to replace or remove the notification of that alert.
 
 A failed push is tried again after 1, 2, 4, 8, 15, 30, 60, 120 and 240 minutes, so at most 10 times
 over about 8 hours. It is no longer tried once the alert is resolved or the elder is active again; the
