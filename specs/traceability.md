@@ -1,6 +1,6 @@
 # KinSync — Requirements Traceability Matrix
 
-**Last updated:** 2026-12-29 (P5 heartbeat and withdrawal live; P6 nudge built; P7 live, first real push received)
+**Last updated:** 2026-12-29 (P5 heartbeat and withdrawal live; P6 nudge built; P7 live, first real push received; P8 vacation mode built)
 
 Maps every requirement → planned phase → implementing module → evidence (tests / commits) →
 status. Update this file whenever a phase's work lands (see [../CLAUDE.md](../CLAUDE.md)).
@@ -36,7 +36,7 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 | FR-4.4 | Backend dead-man's switch | 3 | api: `internal/scheduler.py`, `escalation.py` | P7: `test_escalation.py`, `test_scheduler.py`; live test 2026-12-29 | 🟡 |
 | FR-4.5 | Push to all caregivers | 3 | api: `internal/escalation.py`, `push.py` | P7: `test_escalation.py`; real push 2026-12-29 to one caregiver | 🟡 |
 | FR-4.6 | Alert visible until resolved | 3–4 | api: `internal/alerts.py` · and: `ui/alerts/` | P7: `test_alerts.py`, `test_check_ins.py`, `AlertsContentTest`; caregiver's phone 2026-12-29 | ✅ |
-| FR-4.7 | Vacation mode | 3 | and: Baseline Engine, Deviation Detector, UI | — | ⏳ |
+| FR-4.7 | Vacation mode | 3 | and: `vacation/`, `heartbeat/`, `baseline/`, `ui/vacation/` | P8, and `640d8a4`: `CheckInRulesTest`, `HeartbeatSenderTest`, `NudgeTest`, `UsableDaysTest`, `BaselineUpdaterTest`, `VacationPlannerTest`, `VacationContentTest`; demo phone open | 🟡 |
 | FR-5.1 | Register push token | 3 | and: `alerts/` · api: `/devices/me/push-token` | P7: `test_devices.py`, `PushTokenSenderTest`; caregiver's phone 2026-12-29 | ✅ |
 | FR-5.2 | Minimal-context push | 3 | api: `internal/push.py` | P7: `test_push.py`; real push 2026-12-29 | ✅ |
 | FR-5.3 | SMS fallback | later | api | — | ➖ |

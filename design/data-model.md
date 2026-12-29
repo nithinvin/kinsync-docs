@@ -99,6 +99,7 @@ schema-level enforcement of the privacy principle (NFR-1, FR-7.2).
 | `MovementEvent` (`movement_events`) | `timestampEpochMillis` (significant-motion trigger; time only) | Phase-2 M3 | 3 |
 | `ActivityTransitionRecord` (`activity_transitions`) | `activity` (`STILL` / `WALKING` / `IN_VEHICLE`), `kind` (`ENTER` / `EXIT`), `timestampEpochMillis`; unique on (`activity`, `kind`, `timestampEpochMillis`) | Phase-2 M4 | 4 |
 | `Baseline` (`baseline`), one row | `computedAtEpochMillis`, `usableDayCount`, and once 7 days are usable: `firstUnlockMinute`, `firstUnlockSpreadMinutes`, `windowStartMinute`, `windowEndMinute`, `unlockCount`, `activeHours`; minutes count from 03:00 | Phase-3 P3 | 5 |
+| `VacationPeriod` (`vacation_periods`) | `firstDay`, `lastDay` (dates, both included; days run from 03:00 to 03:00); deleted once older than the 30-day look-back | Phase-3 P8 | 6 |
 
 Each version step is a real migration that keeps earlier data (kinsync-android
 `data/Migrations.kt`); exported schemas live in kinsync-android `app/schemas/`. The summary
@@ -107,11 +108,5 @@ Each version step is a real migration that keeps earlier data (kinsync-android
 Planned for Phase-3 (Nice, moved from Phase-2 on 2026-10-09): charging and
 call events (times/counts only) — all on-device only; app names never leave the phone (NFR-1).
 Exact entities are recorded here when implemented.
-
-Planned for Phase-3 (Must), names to be confirmed when implemented:
-
-| Data | Fields | Step |
-|---|---|---|
-| Vacation periods | Start date, end date; kept so that those days can be left out of the baseline | P8 |
 
 The device token is kept in encrypted storage, not in Room.

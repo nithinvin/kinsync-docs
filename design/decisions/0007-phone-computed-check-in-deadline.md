@@ -28,19 +28,25 @@ count as getting up.
 **Usual check-in window** = median first unlock ± the larger of 60 minutes and twice the standard
 deviation, from the latest 14 usable days in the last 30. Vacation days, days without data and
 days with a recording gap in the morning (apps used more than 5 minutes before KinSync recorded
-anything; added 2026-12-27 in P3) are not usable. At least 7 usable days are needed; before that no heartbeat is sent.
+anything; added 2026-12-27 in P3) are not usable. At least 7 usable days are needed; before that no
+heartbeat is sent.
+
+Added 2026-12-29 (P8): a usual day that was learned once stays in use until a newer one can be calculated.
+Otherwise two vacations in a row would leave fewer than 7 usable days and end the protection unnoticed.
 
 **Deadline**, decided by the kind of day that comes *next*:
 
 | Next day | Deadline | Heartbeat sent |
 |---|---|---|
 | Normal | End of tomorrow's window + 30 min grace + 15 min allowance | First activity of the day |
-| Vacation | Last activity + 24 h + 3 h + 30 min grace + 15 min allowance | On activity, at most every 3 h |
+| Vacation | Last activity + 24 h + 3 h + 30 min grace + 15 min allowance | First activity of the day, then on activity at most every 3 h |
 
-In a vacation the nudge appears after 24 h without activity. The extra 3 h covers activity that was not reported because of the 3-hour limit. A
-vacation lasts at most 14 days, so 14 normal days still fit into the 30-day look-back.
+In a vacation the nudge appears after 24 h without activity. The extra 3 h covers
+activity that was not reported because of the 3-hour limit; the phone remembers the latest such activity,
+so the 24 h count from the last real activity. A vacation lasts at most 14 days, so 14 normal days still fit into the 30-day look-back.
 Turning vacation mode on, changing it or ending it is a tap by the elder, so it always sends a
-heartbeat at once.
+heartbeat at once. Ending it early makes today its last day (added 2026-12-29, P8): today was not a usual day,
+so it stays out of the baseline, and the usual window applies again from tomorrow.
 
 **Example, normal day:** median first unlock 07:00, standard deviation 20 min → window ends 08:00.
 Nudge at 08:00, grace ends 08:30, backend deadline 08:45.

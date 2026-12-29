@@ -99,12 +99,16 @@ flowchart TD
     C -- no --> D["Deadline: end of tomorrow's usual window + 45 min"]
     C -- yes --> E["Deadline: now + 27 h 45 min"]
     D --> F["Send heartbeat (first activity of the day)"]
-    E --> G["Send heartbeat (at most every 3 h)"]
+    E --> G["Send heartbeat (first activity of the day, then at most every 3 h)"]
 ```
 
 A tap on the nudge or the vacation settings is always sent at once. The backend sees only a later
 deadline and is not told about the vacation. If the heartbeat cannot be delivered, the app shows
 that the change has not reached the server yet.
+
+Activity within the 3 hours is not sent, but the phone remembers it: the question to the elder comes 24 h
+after the last real activity. On the last vacation day the next day is a normal one, so the first
+activity of that day brings the usual window back without any tap.
 
 ## 3b. Withdrawing consent (FR-7.3, Phase-3)
 

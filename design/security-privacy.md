@@ -10,7 +10,7 @@
 | Raw events stored only in on-device Room DB | Android `data/`, `collector/` | ✅ Phase-1 |
 | Only derived signals (heartbeat + next check-in deadline) transmitted | Android `heartbeat/`; the API refuses unknown fields | ✅ Phase-3 P5 |
 | Only the latest deadline kept, no heartbeat history | `CHECK_INS` in [data-model.md](data-model.md) | ✅ Phase-3 P5 |
-| Vacation dates stay on the phone | [ADR-0007](decisions/0007-phone-computed-check-in-deadline.md) | ⏳ Phase-3 |
+| Vacation dates stay on the phone and are deleted after 30 days | Android `vacation/`; [ADR-0007](decisions/0007-phone-computed-check-in-deadline.md) | 🟡 Phase-3 P8, built 2026-12-29 |
 | Consent text names what is sent: display name, push token, time of the latest heartbeat, next deadline | Versioned consent, version 3; the caregiver sees the same facts when entering a name | ✅ Phase-3 P4 |
 | Nothing is registered at the backend before the elder opens "My family" and enters a name | Android `pairing/` | ✅ Phase-3 P4 |
 | No raw-activity table exists on the backend | [data-model.md](data-model.md) | By design |
