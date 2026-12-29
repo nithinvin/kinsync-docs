@@ -1,8 +1,8 @@
 # Runbook: Deploy kinsync-api (first install, update, rollback)
 
-**Last verified:** 2026-12-28 — section B run on the VM: `8548b3d` → `f64dbc5`, without a migration;
-working tree clean; `/health/db` ok after the restart. The run on 2026-12-27 included the first
-migration (`0001`) after a manual backup.
+**Last verified:** 2026-12-29 — sections B and D run on the VM: `f64dbc5` → `ae8bd0e` with migration
+`0002` after a manual backup, and the Firebase key installed; working tree clean; `/health/db` ok after
+the restart; a real push arrived.
 
 ## Purpose / When to use
 - **A.** First install on a fresh VM (after [vm-provisioning-and-hardening.md](vm-provisioning-and-hardening.md)).
@@ -58,7 +58,7 @@ sudo systemctl daemon-reload && sudo systemctl restart kinsync-api.service
 ## Verify
 ```bash
 systemctl is-active kinsync-api.service           # active
-journalctl -u kinsync-api.service -n 30 --no-pager  # no tracebacks
+sudo journalctl -u kinsync-api.service -n 30 --no-pager  # no tracebacks (empty without sudo)
 curl -s https://kinsync.ddns.net/health            # {"status":"ok"}
 curl -s https://kinsync.ddns.net/health/db         # {"status":"ok"}
 ```
@@ -79,7 +79,7 @@ sudo systemctl restart kinsync-api.service
 Then run **Verify**.
 
 ## D. Firebase key for push notifications
-*Not yet run on the VM (written 2026-12-29).* Needs an api version with P7. The key lets anyone send
+Needs an api version with P7. The key lets anyone send
 pushes in the name of KinSync: never put it in git, chat or email.
 
 1. Firebase console → Project settings → Service accounts → **Generate new private key**.

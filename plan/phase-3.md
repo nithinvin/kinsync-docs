@@ -28,8 +28,8 @@ next-stage readiness (2) · individual contribution (2). See
 | 5 | Must | **Baseline engine**: rolling 14 days, ready after 7, recomputed nightly, on-device only | android | FR-3 | ✅ `fd0a3f7` |
 | 6 | Must | **Deviation detector and nudge**: "Everything OK? Tap to confirm", 30-minute grace period | android | FR-4.1–FR-4.3 | 🟡 built in P6 |
 | 7 | Must | **Heartbeat sync**: only a sign of activity and the next check-in deadline leave the phone | android, api | FR-7.2, NFR-1 | ✅ live since 2026-12-28 (P5) |
-| 8 | Must | **Dead-man's switch and push**: scheduler finds missed deadlines, creates one alert, notifies all caregivers through FCM | api | FR-4.4, FR-4.5, FR-5.2, NFR-2 | 🟡 built 2026-12-29 (P7); not deployed |
-| 9 | Must | **Minimal caregiver view**: receive the push, see open alerts, mark one resolved | android, api | FR-4.6, FR-6.3 | 🟡 built 2026-12-29 (P7); test on both phones open |
+| 8 | Must | **Dead-man's switch and push**: scheduler finds missed deadlines, creates one alert, notifies all caregivers through FCM | api | FR-4.4, FR-4.5, FR-5.2, NFR-2 | 🟡 live since 2026-12-29 (P7); test with the elder's phone open |
+| 9 | Must | **Minimal caregiver view**: receive the push, see open alerts, mark one resolved | android, api | FR-4.6, FR-6.3 | ✅ live since 2026-12-29 (P7) |
 | 10 | Must | **Vacation mode**: start and end date, relaxed check, days left out of the baseline (Review III observation 3) | android | FR-4.7 (new) | ⏳ |
 | 11 | Must | **Withdrawing consent** also unpairs and cancels the deadline, so it cannot cause an alert | android, api | FR-7.3 | 🟡 live since 2026-12-28 (P5); withdrawal tested on emulators only |
 | 12 | Must | Consent text updated: what is now sent to the backend; everyone is asked again | android | FR-7.1 | ✅ `7a67fde` |
@@ -69,7 +69,7 @@ Target dates were accepted on 2026-12-25. They leave 24 Jan free before the revi
 | P4 | 4, 12 | Android: role selection, pairing screens, token storage, new consent text | Two phones pair; an existing Phase-2 install keeps its data and is asked for consent again | 10 Jan | ✅ built 2026-12-28; checked on emulators and on two real phones the same day (§7c) | android `7a67fde` |
 | P5 | 7, 11 | API `/heartbeat` and unpairing; Android sync client with retry, consent withdrawal | Deadline on the server moves after phone use; none remains after withdrawal | 13 Jan | 🟡 built 2026-12-28; deployed and on both phones the same day (§7d); several days of watching open | api `f64dbc5`, android `613584e` |
 | P6 | 6 | Android: deviation check, nudge notification, grace period | Shortened test window: nudge appears; a tap sends a heartbeat | 15 Jan | 🟡 built 2026-12-28; passes on emulators, installed on the demo phone the same day (§7e); first real question open | android `127872b` |
-| P7 | 8, 9 | API scheduler, FCM, `/alerts`; Android caregiver push and alert list | Elder phone switched off → caregiver phone gets exactly one alert → resolved | 19 Jan | 🟡 built 2026-12-29 and checked on emulators (§7f); deploy and two-phone test open | api `ae8bd0e`, android `0057dce` |
+| P7 | 8, 9 | API scheduler, FCM, `/alerts`; Android caregiver push and alert list | Elder phone switched off → caregiver phone gets exactly one alert → resolved | 19 Jan | 🟡 built, deployed and installed 2026-12-29; real push received (§7f); test with the elder's phone switched off open | api `ae8bd0e`, android `0057dce` |
 | P8 | 10 | Android vacation mode: dates, relaxed deadline, baseline exclusion, automatic end | A late first unlock raises no alert during vacation; 24 h of silence still does | 21 Jan | ⏳ | — |
 | P9 | 13 | Full run-through, demo script, feature map for Review IV, trackers, tag `review-4` in both code repos | End-to-end test recorded with times | 23 Jan | ⏳ | — |
 
@@ -78,20 +78,12 @@ one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the te
 
 ### Where to resume (state on 2026-12-29)
 
-**Next step: P7, deploy and test with both phones.** API and app are built and checked locally (§7f).
-P0 to P6 are built. The VM
-runs api `f64dbc5`. The elder's phone (the demo phone) runs android `127872b`; the caregiver's phone runs
-`613584e` and needs the new build only in P7.
+**Next step: P8, vacation mode** (Android only; the backend needs no change). P0 to P7 are built. The VM
+runs api `ae8bd0e` with the Firebase key. The elder's phone (the demo phone) runs android `127872b`; the
+caregiver's phone runs `0057dce`. The elder's phone needs no update for P7.
 
-**P7, family alert** (contract: [api-contract.md](../design/api-contract.md) §4 and §5):
-
-| Part | To build |
-|---|---|
-| API ✅ built | Check for passed deadlines every minute; exactly one alert per missed deadline, also after a restart; wait 15 minutes after a service start |
-| API ✅ built | Push to every linked caregiver through FCM, with retries |
-| API ✅ built | `GET /alerts`, `GET /alerts/{id}`, `POST /alerts/{id}/acknowledge`, `PUT /devices/me/push-token` |
-| Android (caregiver) ✅ built | Firebase, notification permission, channel `family_alerts`, send the push token; show the push; alert list and detail with "Resolve" |
-| Nithin | Back up the database, deploy (migration `0002`), put the Firebase service-account key on the VM ([runbook](../runbooks/deploy-api.md) § D, never in git), test with both phones |
+P7 works with a real push to the caregiver's phone (§7f). Its last check, with the elder's phone switched
+off past its real deadline, is in the list of open checks below.
 
 **P8, vacation mode** (rules: ADR-0007): screen for start and end date (at most 14 days); question after
 24 h without activity; vacation days left out of the baseline; automatic or early end; tell the elder
@@ -101,8 +93,13 @@ while a change has not reached the server; look at the case with fewer than 7 us
 build; feature map and trackers; tag `review-4` in both code repos; topics for the guide (neck and eye
 strain, care helper).
 
-**Open checks, none of them blocks P7:**
+**Open checks, none of them blocks P8:**
 
+- [ ] P7, both phones: switch the elder's phone off until after its real deadline (takes about a day). The
+      caregiver's phone must get exactly one alert. Then switch it on and unlock it: the card must say that
+      the elder is active again. Resolve it.
+- [ ] Caregiver's phone: a push also arrives after KinSync has been closed for some hours (the first check
+      can cover this).
 - [ ] Demo phone: the deadline moves every day after the first unlock (watch for several days).
 - [ ] Demo phone: one real "Everything OK?" question, with sound, answered with "I'm OK".
 - [ ] Demo phone: a restart in the morning before the first unlock causes a heartbeat.
@@ -372,8 +369,18 @@ Decided while building:
 - There is no separate detail screen. The caregiver screen shows every open alert in full at the top.
 - Firebase starts only on a caregiver's phone. An elder's phone never asks for a push address.
 
-Open: deploy with the Firebase key, then real pushes to the caregiver's phone, also with the app closed for
-some hours, because HyperOS may hold them back.
+### Live check, 2026-12-29
+
+- Deployed after a manual backup: migration `0002` ran, Firebase key installed, `/health/db` ok.
+- Caregiver's phone (Xiaomi, Android 16) updated in place after a copy of the old app was saved. It kept
+  its registration, notifications were allowed, and it sent its push address by itself.
+- A temporary test elder with a deadline 45 seconds ahead: the push arrived on the locked phone 57 seconds
+  after the deadline, with sound. The alert was opened and resolved on the phone. The backend looks once
+  a minute, so up to a minute is expected.
+- The test elder was deleted afterwards, and with it the alert.
+
+Open: the same with the elder's real phone switched off, and a push after KinSync has been closed for some
+hours, because HyperOS may hold it back.
 
 ## 8. Decisions (2026-12-25)
 
@@ -427,6 +434,7 @@ some hours, because HyperOS may hold them back.
 | `ade07bd` | 2026-12-28 | P6 on the demo phone, reboot test |
 | `8be49d6` | 2026-12-28 | Roadmap and resume notes for P7 to P9 |
 | `81e0730` | 2026-12-29 | P7 backend recorded |
+| `3e1be1d` | 2026-12-29 | P7 caregiver app recorded |
 
 ### kinsync-api
 | SHA | Date | Summary |
@@ -435,7 +443,7 @@ some hours, because HyperOS may hold them back.
 | `fc6100a` | 2026-12-25 | P1: `backup.sh` runs from any directory (deployed 2026-12-27) |
 | `8548b3d` | 2026-12-27 | P2: schema, registration, tokens, pairing; `/health/db` answers 503 when PostgreSQL is down (deployed 2026-12-27) |
 | `f64dbc5` | 2026-12-28 | P5: heartbeat and consent withdrawal (deployed 2026-12-28) |
-| `ae8bd0e` | 2026-12-29 | P7: alert scheduler, push and alert endpoints (not deployed) |
+| `ae8bd0e` | 2026-12-29 | P7: alert scheduler, push and alert endpoints (deployed 2026-12-29) |
 
 ### kinsync-android
 | SHA | Date | Summary |
@@ -446,4 +454,4 @@ some hours, because HyperOS may hold them back.
 | `7a67fde` | 2026-12-28 | P4: role selection, pairing screens, encrypted token, consent version 3 |
 | `613584e` | 2026-12-28 | P5: heartbeat with retry, withdrawal, unlock fix for Android 12 and older |
 | `127872b` | 2026-12-28 | P6: nudge, grace period, first unlock after a reboot |
-| `0057dce` | 2026-12-29 | P7: caregiver alerts and pushes (not installed yet) |
+| `0057dce` | 2026-12-29 | P7: caregiver alerts and pushes (on the caregiver's phone since 2026-12-29) |
