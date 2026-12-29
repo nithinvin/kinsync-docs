@@ -36,7 +36,7 @@ next-stage readiness (2) · individual contribution (2). See
 | 13 | Must | Tests for all of the above, and a recorded end-to-end escalation test | android, api | — | ⏳ |
 | 14 | Nice | 30-day retention for raw events (Phase-2 N3) | android | NFR-1 | ⏳ |
 | 15 | Nice | Battery measurement over 24 h (Phase-2 N4) | android, docs | NFR-3 | 🟡 method ready (§7h); 24 h on the demo phone open |
-| 16 | Nice | Charging events (Phase-2 N1) | android | FR-2.8 | 🟡 built 2026-12-29 (§7h); not yet on the demo phone |
+| 16 | Nice | Charging events (Phase-2 N1) | android | FR-2.8 | ✅ `78bdd3a`, on the demo phone since 2026-12-29 (§7h) |
 | 17 | Nice | Call activity (Phase-2 N2) | android | FR-2.8 | ⏳ |
 
 **Must** = needed for the Review IV demo. **Nice** = only after every Must step works; whatever is
@@ -78,8 +78,7 @@ one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the te
 
 ### Where to resume (state on 2026-12-29)
 
-**Next step: charging events on the demo phone, the 24 h battery measurement (§7h), then P9, review
-preparation.** This is the agreed scope for Review IV (decided 2026-12-29). P0 to P8 are built. The VM runs api `ae8bd0e` with the Firebase key and
+**Next step: the 24 h battery measurement (§7h) and P9, review preparation.** This is the agreed scope for Review IV (decided 2026-12-29). P0 to P8 are built. The VM runs api `ae8bd0e` with the Firebase key and
 needs no change for P8. The elder's phone (the demo phone) runs android `640d8a4`; the caregiver's phone runs
 `0057dce` and needs no update, because P8 changes only the elder's side.
 
@@ -437,6 +436,8 @@ because power can fail and come back without a person.
   alert.
 - 279 unit tests and 132 instrumented tests pass on Android 10 and Android 15 emulators. On both, the P8 app
   was updated in place, asked for consent, and then recorded unplugging and plugging in.
+- On the demo phone since 2026-12-29: all recorded rows kept, consent given again, and unplugging and
+  plugging in the cable recorded.
 
 **Battery measurement**, method. Android counts for every app how long it used the processor, sensors and wake
 locks. The counters start again when the phone is unplugged at 100 %, so KinSync needs no code for this:
