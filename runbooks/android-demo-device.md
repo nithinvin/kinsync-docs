@@ -62,8 +62,8 @@ All checks in step 5 pass on the actual demo phone, on the venue network if poss
 
 ## Rollback
 Install the previous tag's debug APK with `adb install -r -d` (allows a downgrade and keeps data
-as long as the database version did not change; Phase-3 P3 changed it from 4 to 5, so before that
-version the backup from step 2 must be restored as well). Uninstalling deletes all collected data — last
+as long as the database version did not change; Phase-3 changed it from 4 to 7, so for an
+older version the backup from step 2 must be restored as well). Uninstalling deletes all collected data — last
 resort only, and only after the backup in step 2.
 
 ## Troubleshooting

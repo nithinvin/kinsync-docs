@@ -17,9 +17,9 @@
 ## Feedback / observations received
 | # | Observation | From | Our response / action | Tracked in | Status |
 |---|---|---|---|---|---|
-| 1 | Implement neck-strain and eye-strain detection, measured from the viewing angle and distance of the phone | Guide | Not planned yet. We will discuss it with the guide at Review IV and then decide. Points to raise: phone tilt gives only a rough neck estimate, and eye distance needs the front camera, while we answered [Review I](review-1.md) observation 2 with "no cameras" | [phase-3](../../plan/phase-3.md) §3, §6 | ⏳ |
+| 1 | Implement neck-strain and eye-strain detection, measured from the viewing angle and distance of the phone | Guide | Not planned yet; prepared as a [topic for Review IV](review-4-material/guide-topics.md). We will discuss it with the guide at Review IV and then decide. Points to raise: phone tilt gives only a rough neck estimate, and eye distance needs the front camera, while we answered [Review I](review-1.md) observation 2 with "no cameras" | [phase-3](../../plan/phase-3.md) §3, §6 | ⏳ |
 | 2 | Add a caretaker role to the app: a person who looks after the elder's medicine, water, food and nutrition | Guide | Accepted in a smaller version (2026-12-25), named **care helper**: a daily medicine / water / meals checklist in Phase 4; no nutrition analysis or medical advice | [FR-8](../../specs/requirements.md), [roadmap](../../plan/roadmap.md) | ⏳ |
-| 3 | Add a vacation mode, because the elder's patterns are different then and must not cause false alerts | Guide | Accepted for Phase 3 (2026-12-25): relaxed check during the vacation, and those days are left out of the baseline | [phase-3](../../plan/phase-3.md) #10, [FR-4.7](../../specs/requirements.md) | ⏳ |
+| 3 | Add a vacation mode, because the elder's patterns are different then and must not cause false alerts | Guide | Accepted for Phase 3 (2026-12-25): relaxed check during the vacation, and those days are left out of the baseline. Built 2026-12-29, android `640d8a4` | [phase-3](../../plan/phase-3.md) #10, [FR-4.7](../../specs/requirements.md) | ✅ |
 
 ## Individual contributions this review
 | Member | Work done |

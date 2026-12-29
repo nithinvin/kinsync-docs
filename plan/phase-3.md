@@ -1,7 +1,7 @@
 # Phase-3 — Baseline, Escalation & Vacation Mode (Review IV)
 
 **Review:** Review IV, guide, 25–29 Jan 2027 (15 marks)
-**Status:** 🟡 Plan approved by Nithin on 2026-12-25; P0 done; P1 done; P2 done and live; P3 done; P4 done; P5 live on both phones, being watched for several days; P6 on the demo phone, first real question still to be seen
+**Status:** 🟡 P0 to P8 built, live on the VM and both phones; P9 (review preparation) in progress. Open checks are listed in §4
 **Owners:** backend — Nithin · Android app — Sri Hasini
 **Demoed commits:** _(fill in at the review)_
 
@@ -71,23 +71,30 @@ Target dates were accepted on 2026-12-25. They leave 24 Jan free before the revi
 | P6 | 6 | Android: deviation check, nudge notification, grace period | Shortened test window: nudge appears; a tap sends a heartbeat | 15 Jan | 🟡 built 2026-12-28; passes on emulators, installed on the demo phone the same day (§7e); first real question open | android `127872b` |
 | P7 | 8, 9 | API scheduler, FCM, `/alerts`; Android caregiver push and alert list | Elder phone switched off → caregiver phone gets exactly one alert → resolved | 19 Jan | 🟡 built, deployed and installed 2026-12-29; real push received (§7f); test with the elder's phone switched off open | api `ae8bd0e`, android `0057dce` |
 | P8 | 10 | Android vacation mode: dates, relaxed deadline, baseline exclusion, automatic end | A late first unlock raises no alert during vacation; 24 h of silence still does | 21 Jan | 🟡 built 2026-12-29; passes on emulators (§7g); on the demo phone since the same day, first real vacation open | android `640d8a4` |
-| P9 | 13 | Full run-through, demo script, feature map for Review IV, trackers, tag `review-4` in both code repos | End-to-end test recorded with times | 23 Jan | ⏳ | — |
+| P9 | 13 | Full run-through, demo script, feature map for Review IV, trackers, tag `review-4` in both code repos | End-to-end test recorded with times | 23 Jan | 🟡 material ready 2026-12-29; run-through and tag open | — |
 
 **If time runs short:** drop the Nice items first, then reduce P7's caregiver view to the push and
 one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the tests.
 
 ### Where to resume (state on 2026-12-29)
 
-**Next step: the 24 h battery measurement (§7h) and P9, review preparation.** This is the agreed scope for Review IV (decided 2026-12-29). P0 to P8 are built. The VM runs api `ae8bd0e` with the Firebase key and
-needs no change for P8. The elder's phone (the demo phone) runs android `640d8a4`; the caregiver's phone runs
-`0057dce` and needs no update, because P8 changes only the elder's side.
+**Next step: read the 24 h battery measurement (§7h), then the full run-through on both phones.** The scope for
+Review IV was agreed on 2026-12-29: P0 to P8, charging events, battery measurement and P9. The VM runs api
+`ae8bd0e` and needs no change. The elder's phone (the demo phone) runs android `78bdd3a`; the caregiver's
+phone runs `0057dce` and needs no update for P8 or charging, because both change only the elder's side.
 
-P7 works with a real push to the caregiver's phone (§7f). Its last check, with the elder's phone switched
-off past its real deadline, is in the list of open checks below.
+**P9, review preparation:**
 
-**P9, review preparation:** full run-through on both phones with times; demo script with the short-window
-build; feature map and trackers; tag `review-4` in both code repos; topics for the guide (neck and eye
-strain, care helper).
+- [x] [Demo script](../idp/reviews/review-4-material/demo-script.md),
+      [feature map](../idp/reviews/review-4-material/KinSync_Feature_Map.pdf),
+      [topics for the guide](../idp/reviews/review-4-material/guide-topics.md) and a draft of
+      [review-4.md](../idp/reviews/review-4.md) (2026-12-29)
+- [x] Live API compared with the contract: the same 12 endpoints (2026-12-29)
+- [x] App version `0.3.0-phase3`
+- [ ] Battery result entered in §7h, the traceability matrix, the feature map and the demo script
+- [ ] Full run-through on both phones following the demo script, with times
+- [ ] Tag `review-4` in both code repos, after the run-through has passed
+- [ ] Slides, if the team wants a deck as at Review III
 
 **Open checks, none of them blocks P9:**
 
@@ -464,9 +471,9 @@ same time. The goal is less than 5 % a day (NFR-3).
 
 - [ ] All Must deliverables done and tested on two real phones
 - [ ] Escalation shown with the elder's phone switched off
-- [ ] Backups running and one restore tested before the first migration on the VM
-- [ ] Each Review III observation has a recorded response in [review-3.md](../idp/reviews/review-3.md)
-- [ ] API contract agrees with the live OpenAPI schema
+- [x] Backups running and one restore tested before the first migration on the VM (2026-12-25)
+- [x] Each Review III observation has a recorded response in [review-3.md](../idp/reviews/review-3.md)
+- [x] API contract agrees with the live OpenAPI schema (12 endpoints, 2026-12-29)
 - [ ] [traceability.md](../specs/traceability.md) and [roadmap.md](roadmap.md) updated with SHAs
 - [ ] Both code repos tagged `review-4` at the demoed commits
 
@@ -504,6 +511,10 @@ same time. The goal is less than 5 % a day (NFR-3).
 | `81e0730` | 2026-12-29 | P7 backend recorded |
 | `3e1be1d` | 2026-12-29 | P7 caregiver app recorded |
 | `2a3582b` | 2026-12-29 | P7 deploy and first real push recorded |
+| `57890a5` | 2026-12-29 | P8 recorded |
+| `e74925b` | 2026-12-29 | P8 on the demo phone |
+| `3e9e891` | 2026-12-29 | Charging events and battery method recorded |
+| `58bfb6e` | 2026-12-29 | Charging events on the demo phone |
 
 ### kinsync-api
 | SHA | Date | Summary |

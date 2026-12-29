@@ -1,6 +1,6 @@
 # KinSync — Requirements Traceability Matrix
 
-**Last updated:** 2026-12-29 (P5 heartbeat and withdrawal live; P6 nudge built; P7 live, first real push received; P8 vacation mode built; charging events built)
+**Last updated:** 2026-12-29 (P5 heartbeat and withdrawal live; P6 nudge built; P7 live, first real push received; P8 vacation mode built; charging events on the demo phone)
 
 Maps every requirement → planned phase → implementing module → evidence (tests / commits) →
 status. Update this file whenever a phase's work lands (see [../CLAUDE.md](../CLAUDE.md)).
@@ -22,7 +22,7 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 | FR-2.1 | Capture unlock / screen on-off | 1 | and: `collector/` | and `64e3b66`; `UnlockEventDaoTest` | ✅ |
 | FR-2.2 | UsageStatsManager + rationale | 1 → 2 | and: `permissions/`, Event Collector | and `64e3b66` (permission + rationale); Phase-2 M2: foreground intervals collected every 15 min (`AppUsageIntervalBuilderTest`, `AppUsageCollectorTest`, `AppUsageTotalsTest`, `AppUsageIntervalDaoTest`), and `9e67926` | ✅ |
 | FR-2.3 | Coarse motion (Activity Recognition) | 2 | and: `activityrecognition/` (Transition API, receiver), `MonitoringService`, activity permission screen | M4: `ActivityTransitionMapperTest`, `CurrentActivityStatusTest`, `ActivityTransitionRecordDaoTest`, `ActivityRecognitionContentTest`, `MigrationTest` (3 → 4, 1 → 4); and `0d6ccac`; demo-phone walk test passed 2026-10-09 | ✅ |
-| FR-2.4 | Raw events stored only on device | 1 | and: `data/` (Room) | and `64e3b66`; M2 app-usage intervals, Room v2 migration (`MigrationTest`), and `9e67926`; M3 movement times, Room v3, and `a52fddd`; M4 activity transitions, Room v4, and `0d6ccac` | 🟡 (unlocks, app usage, movement, activity; charging and calls are Nice) |
+| FR-2.4 | Raw events stored only on device | 1 | and: `data/` (Room) | and `64e3b66`; M2 app-usage intervals, Room v2 migration (`MigrationTest`), and `9e67926`; M3 movement times, Room v3, and `a52fddd`; M4 activity transitions, Room v4, and `0d6ccac` | 🟡 (unlocks, app usage, movement, activity, charging `78bdd3a`; calls are Nice) |
 | FR-2.5 | Transparency log screen | 2 → 4 | and: UI, `summary/`, `timeline/` | Phase-1 debug list; M5 "Your day so far" summary (`UnlockSummaryTest`, `ScreenTimeTest`, `ActivityDurationsTest`, `DailySummaryTest`, `SummaryContentTest`) and `30b3f34`; M6 "My day" timeline (`PhoneSessionsTest`, `ActivityPeriodsTest`, `MovementBurstsTest`, `DayTimelineTest`, `TimelineContentTest`) and `a998296` | ✅ (on-device; family-app view in Phase-4) |
 | FR-2.6 | Pause collection | 4 | and: UI, collector | — | ⏳ |
 | FR-2.7 | Phone last-moved time (minimal motion check) | 2 | and: `movement/` (significant-motion trigger), `MonitoringService` | M3: `LastMovedStatusTest`, `MovementEventDaoTest`, `MigrationTest` (2 → 3, 1 → 3); and `a52fddd`; demo-phone walk test passed 2026-10-09 | ✅ |

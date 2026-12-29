@@ -1,6 +1,6 @@
 # KinSync — Roadmap & Status
 
-**Last updated:** 2026-12-28
+**Last updated:** 2026-12-29
 **Source of review dates:** [../idp/guidelines.md](../idp/guidelines.md)
 
 This is the **single status board** for the project. Update it whenever a phase changes state or
@@ -15,7 +15,7 @@ Status legend: ✅ done · 🟡 in progress · 📝 planning · ⏳ not started
 | 0 | Review I | 17–21 Aug 2026 | Problem, objectives, scope, literature survey | ✅ | — | — | [review-1](../idp/reviews/review-1.md) |
 | 1 | Review II | 21–25 Sep 2026 | ~20%: requirements, design, component selection, initial prototype | ✅ | `8faf871` (tag `review-2`) | `64e3b66` (tag `review-2`) | [phase-1](phase-1.md) · [review-2](../idp/reviews/review-2.md) |
 | 2 | Review III | 12–16 Oct 2026 | ~30%: Review II follow-up, all on-device data collection + visualisation | ✅ | `fa10064` (unchanged, no tag) | `84af3ea` (tag `review-3`) | [phase-2](phase-2.md) (approved 2026-10-08; step tracker in §10) · [feature map](../idp/reviews/review-3-material/KinSync_Feature_Map.pdf) · [review-3](../idp/reviews/review-3.md) |
-| 3 | Review IV | 25–29 Jan 2027 | ~50%: major modules implemented and integrated | 🟡 | — | — | [phase-3](phase-3.md) (plan approved 2026-12-25; P0–P8 built, P9 open) |
+| 3 | Review IV | 25–29 Jan 2027 | ~50%: major modules implemented and integrated | 🟡 | — | — | [phase-3](phase-3.md) (plan approved 2026-12-25; P0–P8 built, P9 in progress) · [feature map](../idp/reviews/review-4-material/KinSync_Feature_Map.pdf) · [review-4](../idp/reviews/review-4.md) (draft) |
 | 4 | Review V | 8–12 Mar 2027 | ~80%: all modules integrated, tested, complete working prototype | ⏳ | — | — | — |
 | 5 | Review VI (Open House) | 29 Mar–2 Apr 2027 | 100%: full demo, performance evaluation, innovation & impact | ⏳ | — | — | — |
 | — | Report submission | 2 Apr 2027 | Final report in prescribed format | ⏳ | — | — | [../idp/report/](../idp/report/) |
@@ -42,7 +42,7 @@ of done, deviations, commit log.
 | Item | Status | Detail |
 |---|---|---|
 | Nightly PostgreSQL backups (peer auth) on the VM | ✅ Set up 2026-12-25, test restore passed; nightly runs confirmed 2026-12-27 | [runbook](../runbooks/postgres-backup-restore.md) § A |
-| Deploy kinsync-api `main` to the VM | ✅ 2026-12-27: VM runs `8548b3d` | [deploy runbook](../runbooks/deploy-api.md) § B |
+| Deploy kinsync-api `main` to the VM | ✅ 2026-12-29: VM runs `ae8bd0e` | [deploy runbook](../runbooks/deploy-api.md) § B |
 | Configure ktlint + detekt in kinsync-android | ⏳ Deferred until needed | kinsync-android `CONSTITUTION.md` §II |
 | Continuous integration (GitHub Actions) | ➖ Not planned — team decision 2026-10-04; run quality gates locally before pushing | [common principles § 6](../engineering/common-principles.md#6-git-workflow) |
 
