@@ -35,8 +35,8 @@ next-stage readiness (2) · individual contribution (2). See
 | 12 | Must | Consent text updated: what is now sent to the backend; everyone is asked again | android | FR-7.1 | ✅ `7a67fde` |
 | 13 | Must | Tests for all of the above, and a recorded end-to-end escalation test | android, api | — | ⏳ |
 | 14 | Nice | 30-day retention for raw events (Phase-2 N3) | android | NFR-1 | ⏳ |
-| 15 | Nice | Battery measurement over 24 h (Phase-2 N4) | android, docs | NFR-3 | ⏳ |
-| 16 | Nice | Charging events (Phase-2 N1) | android | FR-2.8 | ⏳ |
+| 15 | Nice | Battery measurement over 24 h (Phase-2 N4) | android, docs | NFR-3 | 🟡 method ready (§7h); 24 h on the demo phone open |
+| 16 | Nice | Charging events (Phase-2 N1) | android | FR-2.8 | 🟡 built 2026-12-29 (§7h); not yet on the demo phone |
 | 17 | Nice | Call activity (Phase-2 N2) | android | FR-2.8 | ⏳ |
 
 **Must** = needed for the Review IV demo. **Nice** = only after every Must step works; whatever is
@@ -78,7 +78,8 @@ one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the te
 
 ### Where to resume (state on 2026-12-29)
 
-**Next step: P9, review preparation.** P0 to P8 are built. The VM runs api `ae8bd0e` with the Firebase key and
+**Next step: charging events on the demo phone, the 24 h battery measurement (§7h), then P9, review
+preparation.** This is the agreed scope for Review IV (decided 2026-12-29). P0 to P8 are built. The VM runs api `ae8bd0e` with the Firebase key and
 needs no change for P8. The elder's phone (the demo phone) runs android `640d8a4`; the caregiver's phone runs
 `0057dce` and needs no update, because P8 changes only the elder's side.
 
@@ -425,6 +426,29 @@ all records kept, the usual day is unchanged (14 usable days), and monitoring re
 
 Open: a real vacation of a day or two on the demo phone.
 
+## 7h. Charging events and battery measurement (deliverables 15 and 16)
+
+**Charging events**, built 2026-12-29. KinSync stores the time when charging starts and stops, on the phone
+only. They are listed under "My day" and "See everything KinSync recorded". They never cause a heartbeat,
+because power can fail and come back without a person.
+
+- The consent text names the new signal (version 4). After the update KinSync stands still until the elder
+  agrees again. **Open the app and agree right after installing**, or an open deadline could cause a false
+  alert.
+- 279 unit tests and 132 instrumented tests pass on Android 10 and Android 15 emulators. On both, the P8 app
+  was updated in place, asked for consent, and then recorded unplugging and plugging in.
+
+**Battery measurement**, method. Android counts for every app how long it used the processor, sensors and wake
+locks. The counters start again when the phone is unplugged at 100 %, so KinSync needs no code for this:
+
+1. Install the final app and agree to the consent text.
+2. Charge to 100 %, unplug, and use the phone as usual for 24 hours without charging it.
+3. Connect it to the computer and read the statistics at once (`adb shell dumpsys batterystats`).
+
+HyperOS gives the battery capacity as "4.00 mAh", so its estimates in mAh are not reliable. The result is
+therefore reported as processor time, sensor time and wake locks, next to the battery level lost in the
+same time. The goal is less than 5 % a day (NFR-3).
+
 ## 8. Decisions (2026-12-25)
 
 1. Owners and target dates in this plan are accepted.
@@ -501,3 +525,4 @@ Open: a real vacation of a day or two on the demo phone.
 | `127872b` | 2026-12-28 | P6: nudge, grace period, first unlock after a reboot |
 | `0057dce` | 2026-12-29 | P7: caregiver alerts and pushes (on the caregiver's phone since 2026-12-29) |
 | `640d8a4` | 2026-12-29 | P8: vacation mode, database version 6 (on the demo phone since 2026-12-29) |
+| `78bdd3a` | 2026-12-29 | Charging events, consent version 4, database version 7 |

@@ -100,12 +100,13 @@ schema-level enforcement of the privacy principle (NFR-1, FR-7.2).
 | `ActivityTransitionRecord` (`activity_transitions`) | `activity` (`STILL` / `WALKING` / `IN_VEHICLE`), `kind` (`ENTER` / `EXIT`), `timestampEpochMillis`; unique on (`activity`, `kind`, `timestampEpochMillis`) | Phase-2 M4 | 4 |
 | `Baseline` (`baseline`), one row | `computedAtEpochMillis`, `usableDayCount`, and once 7 days are usable: `firstUnlockMinute`, `firstUnlockSpreadMinutes`, `windowStartMinute`, `windowEndMinute`, `unlockCount`, `activeHours`; minutes count from 03:00 | Phase-3 P3 | 5 |
 | `VacationPeriod` (`vacation_periods`) | `firstDay`, `lastDay` (dates, both included; days run from 03:00 to 03:00); deleted once older than the 30-day look-back | Phase-3 P8 | 6 |
+| `ChargingEvent` (`charging_events`) | `eventType` (`STARTED` / `STOPPED`), `timestampEpochMillis`; no battery level, no kind of charger | Phase-3 | 7 |
 
 Each version step is a real migration that keeps earlier data (kinsync-android
 `data/Migrations.kt`); exported schemas live in kinsync-android `app/schemas/`. The summary
 (M5) and the timeline (M6) only read these tables, so version 4 is the Phase-2 schema.
 
-Planned for Phase-3 (Nice, moved from Phase-2 on 2026-10-09): charging and
+Planned for Phase-3 (Nice, moved from Phase-2 on 2026-10-09):
 call events (times/counts only) — all on-device only; app names never leave the phone (NFR-1).
 Exact entities are recorded here when implemented.
 

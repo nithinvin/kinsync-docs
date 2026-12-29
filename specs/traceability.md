@@ -1,6 +1,6 @@
 # KinSync — Requirements Traceability Matrix
 
-**Last updated:** 2026-12-29 (P5 heartbeat and withdrawal live; P6 nudge built; P7 live, first real push received; P8 vacation mode built)
+**Last updated:** 2026-12-29 (P5 heartbeat and withdrawal live; P6 nudge built; P7 live, first real push received; P8 vacation mode built; charging events built)
 
 Maps every requirement → planned phase → implementing module → evidence (tests / commits) →
 status. Update this file whenever a phase's work lands (see [../CLAUDE.md](../CLAUDE.md)).
@@ -26,7 +26,7 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 | FR-2.5 | Transparency log screen | 2 → 4 | and: UI, `summary/`, `timeline/` | Phase-1 debug list; M5 "Your day so far" summary (`UnlockSummaryTest`, `ScreenTimeTest`, `ActivityDurationsTest`, `DailySummaryTest`, `SummaryContentTest`) and `30b3f34`; M6 "My day" timeline (`PhoneSessionsTest`, `ActivityPeriodsTest`, `MovementBurstsTest`, `DayTimelineTest`, `TimelineContentTest`) and `a998296` | ✅ (on-device; family-app view in Phase-4) |
 | FR-2.6 | Pause collection | 4 | and: UI, collector | — | ⏳ |
 | FR-2.7 | Phone last-moved time (minimal motion check) | 2 | and: `movement/` (significant-motion trigger), `MonitoringService` | M3: `LastMovedStatusTest`, `MovementEventDaoTest`, `MigrationTest` (2 → 3, 1 → 3); and `a52fddd`; demo-phone walk test passed 2026-10-09 | ✅ |
-| FR-2.8 | Charging + call-activity signals | 2 → 3 (moved 2026-10-09) | and: Event Collector | — | ⏳ |
+| FR-2.8 | Charging + call-activity signals | 2 → 3 (moved 2026-10-09) | and: `charging/`, `ui/timeline/` | Charging, and `78bdd3a`: `ChargingEventDaoTest`, `ChargingEventReceiverTest`, `DayTimelineTest`; calls not started | 🟡 |
 | FR-3.1 | Rolling 14-day baseline | 3 | and: Baseline Engine | and `fd0a3f7`: `UsualDayCalculatorTest`, `UsableDaysTest` | 🟡 |
 | FR-3.2 | Descriptive stats, ready after 7 days | 3 | and: Baseline Engine | and `fd0a3f7`: `UsualDayCalculatorTest`, `BaselineUpdaterTest` | 🟡 |
 | FR-3.3 | Nightly recompute | 3 | and: Baseline Engine (WorkManager) | and `fd0a3f7`: `BaselineWorkerTest`; first nightly run on the demo phone 2026-12-28 03:31 | ✅ |
@@ -54,7 +54,7 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 |---|---|---|---|
 | NFR-1 Privacy | all | Phase-1: only `GET /health` leaves device (`HealthApiClient`); Phase-2: every new signal (app use, movement, activity) stays in the on-device Room database, nothing new is sent | 🟡 |
 | NFR-2 Reliability | 1 → 3 | Foreground service + boot receiver (and `64e3b66`); WorkManager collection + restart after app update (and `9e67926`); restart after an update and after a reboot works on Xiaomi once "Autostart" is allowed (2026-12-28), restart after Android closes the app unproven; scheduler pending | 🟡 |
-| NFR-3 Battery | 2 → 4 | Not yet measured (first measurement planned in Phase-2) | ⏳ |
+| NFR-3 Battery | 2 → 4 | Not yet measured; 24 h measurement on the demo phone prepared ([phase-3](../plan/phase-3.md) §7h) | ⏳ |
 | NFR-4 Security | 1 → | TLS via Caddy, ufw, key-only SSH, fail2ban, unattended-upgrades (VM); HTTPS-only base URL (`BackendConfigTest`); device tokens and rate limits: api `8548b3d`, live since 2026-12-27; token encrypted on the phone (P4, and `7a67fde`, `EncryptedSessionStoreTest`) | 🟡 |
 | NFR-5 Compatibility | 1 | `minSdk 26` ([ADR-0003](../design/decisions/0003-android-min-sdk-26.md)) | ✅ |
 | NFR-6 Usability | 1 → 4 | Large-text M3 theme (and `64e3b66`) | 🟡 |
