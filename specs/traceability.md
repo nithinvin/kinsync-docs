@@ -1,6 +1,6 @@
 # KinSync — Requirements Traceability Matrix
 
-**Last updated:** 2026-12-29 (P5 heartbeat and withdrawal live; P6 nudge built; P7 live, first real push received; P8 vacation mode built; charging events on the demo phone)
+**Last updated:** 2026-12-30 (battery measured over 24 h; P5 heartbeat and withdrawal live; P6 nudge built; P7 live, first real push received; P8 vacation mode built; charging events on the demo phone)
 
 Maps every requirement → planned phase → implementing module → evidence (tests / commits) →
 status. Update this file whenever a phase's work lands (see [../CLAUDE.md](../CLAUDE.md)).
@@ -54,7 +54,7 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 |---|---|---|---|
 | NFR-1 Privacy | all | Phase-1: only `GET /health` leaves device (`HealthApiClient`); Phase-2: every new signal (app use, movement, activity) stays in the on-device Room database, nothing new is sent | 🟡 |
 | NFR-2 Reliability | 1 → 3 | Foreground service + boot receiver (and `64e3b66`); WorkManager collection + restart after app update (and `9e67926`); restart after an update and after a reboot works on Xiaomi once "Autostart" is allowed (2026-12-28), restart after Android closes the app unproven; scheduler pending | 🟡 |
-| NFR-3 Battery | 2 → 4 | Not yet measured; 24 h measurement on the demo phone prepared ([phase-3](../plan/phase-3.md) §7h) | ⏳ |
+| NFR-3 Battery | 2 → 4 | 24 h on the demo phone, 2026-12-30: 0.11 % of all processor time, Android estimates 0.12 % of the battery ([phase-3](../plan/phase-3.md) §7h); one phone and one day, repeat with pilot users in Phase-4 | 🟡 |
 | NFR-4 Security | 1 → | TLS via Caddy, ufw, key-only SSH, fail2ban, unattended-upgrades (VM); HTTPS-only base URL (`BackendConfigTest`); device tokens and rate limits: api `8548b3d`, live since 2026-12-27; token encrypted on the phone (P4, and `7a67fde`, `EncryptedSessionStoreTest`) | 🟡 |
 | NFR-5 Compatibility | 1 | `minSdk 26` ([ADR-0003](../design/decisions/0003-android-min-sdk-26.md)) | ✅ |
 | NFR-6 Usability | 1 → 4 | Large-text M3 theme (and `64e3b66`) | 🟡 |

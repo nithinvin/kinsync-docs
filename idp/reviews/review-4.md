@@ -24,7 +24,7 @@
 | Progress towards 50% (3) | [Feature map](review-4-material/KinSync_Feature_Map.pdf), [phase-3 §2](../../plan/phase-3.md) |
 | Core functionality (3) | Live demo: usual day, question, alert, vacation mode |
 | Module integration and interface coherence (3) | Two phones and the server together; [API contract](../../design/api-contract.md) written before the code, same 12 endpoints as the live API |
-| Technical quality and refinement (2) | 279 unit and 132 instrumented tests (app), 165 tests (backend); [ADR-0007](../../design/decisions/0007-phone-computed-check-in-deadline.md); nightly backups |
+| Technical quality and refinement (2) | 279 unit and 132 instrumented tests (app), 165 tests (backend); [ADR-0007](../../design/decisions/0007-phone-computed-check-in-deadline.md); nightly backups; battery measured over 24 h, about 0.1 % ([phase-3 §7h](../../plan/phase-3.md)) |
 | Documentation, teamwork, next-stage readiness (2) | [Traceability](../../specs/traceability.md), [roadmap](../../plan/roadmap.md), [topics for the guide](review-4-material/guide-topics.md) |
 | Individual contribution (2) | Table below |
 

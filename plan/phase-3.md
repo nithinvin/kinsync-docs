@@ -35,7 +35,7 @@ next-stage readiness (2) · individual contribution (2). See
 | 12 | Must | Consent text updated: what is now sent to the backend; everyone is asked again | android | FR-7.1 | ✅ `7a67fde` |
 | 13 | Must | Tests for all of the above, and a recorded end-to-end escalation test | android, api | — | ⏳ |
 | 14 | Nice | 30-day retention for raw events (Phase-2 N3) | android | NFR-1 | ⏳ |
-| 15 | Nice | Battery measurement over 24 h (Phase-2 N4) | android, docs | NFR-3 | 🟡 method ready (§7h); 24 h on the demo phone open |
+| 15 | Nice | Battery measurement over 24 h (Phase-2 N4) | android, docs | NFR-3 | ✅ 24 h on the demo phone, 2026-12-30: far below the 5 % goal (§7h) |
 | 16 | Nice | Charging events (Phase-2 N1) | android | FR-2.8 | ✅ `78bdd3a`, on the demo phone since 2026-12-29 (§7h) |
 | 17 | Nice | Call activity (Phase-2 N2) | android | FR-2.8 | ⏳ |
 
@@ -76,9 +76,9 @@ Target dates were accepted on 2026-12-25. They leave 24 Jan free before the revi
 **If time runs short:** drop the Nice items first, then reduce P7's caregiver view to the push and
 one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the tests.
 
-### Where to resume (state on 2026-12-29)
+### Where to resume (state on 2026-12-30)
 
-**Next step: read the 24 h battery measurement (§7h), then the full run-through on both phones.** The scope for
+**Next step: the full run-through on both phones.** The battery measurement is done (§7h). The scope for
 Review IV was agreed on 2026-12-29: P0 to P8, charging events, battery measurement and P9. The VM runs api
 `ae8bd0e` and needs no change. The elder's phone (the demo phone) runs android `78bdd3a`; the caregiver's
 phone runs `0057dce` and needs no update for P8 or charging, because both change only the elder's side.
@@ -91,7 +91,7 @@ phone runs `0057dce` and needs no update for P8 or charging, because both change
       [review-4.md](../idp/reviews/review-4.md) (2026-12-29)
 - [x] Live API compared with the contract: the same 12 endpoints (2026-12-29)
 - [x] App version `0.3.0-phase3`
-- [ ] Battery result entered in §7h, the traceability matrix, the feature map and the demo script
+- [x] Battery result entered in §7h, the traceability matrix, the feature map and the demo script (2026-12-30)
 - [ ] Full run-through on both phones following the demo script, with times
 - [ ] Tag `review-4` in both code repos, after the run-through has passed
 - [ ] Slides, if the team wants a deck as at Review III
@@ -105,7 +105,7 @@ phone runs `0057dce` and needs no update for P8 or charging, because both change
       on the main screen; it ends by itself; afterwards "Your usual day" is unchanged.
 - [ ] Caregiver's phone: a push also arrives after KinSync has been closed for some hours (the first check
       can cover this).
-- [ ] Demo phone: the deadline moves every day after the first unlock (watch for several days).
+- [ ] Demo phone: the deadline moves every day after the first unlock (watch for several days; it moved on 2026-12-30).
 - [ ] Demo phone: one real "Everything OK?" question, with sound, answered with "I'm OK".
 - [ ] Demo phone: a restart in the morning before the first unlock causes a heartbeat.
 - [ ] Demo phone: KinSync restarts after Android closes it for lack of memory.
@@ -453,9 +453,28 @@ locks. The counters start again when the phone is unplugged at 100 %, so KinSync
 2. Charge to 100 %, unplug, and use the phone as usual for 24 hours without charging it.
 3. Connect it to the computer and read the statistics at once (`adb shell dumpsys batterystats`).
 
-HyperOS gives the battery capacity as "4.00 mAh", so its estimates in mAh are not reliable. The result is
-therefore reported as processor time, sensor time and wake locks, next to the battery level lost in the
-same time. The goal is less than 5 % a day (NFR-3).
+**Result**, demo phone, 2026-12-29 to 2026-12-30: 24 h 7 min without charging, on a day of heavy normal use.
+The goal is less than 5 % a day (NFR-3).
+
+| Measured | KinSync | Whole phone |
+|---|---|---|
+| Battery level | see the estimate below | 100 % to 5 %, about two thirds of it while the screen was on |
+| Processor time | 1 min 7 s | 16 h 42 min, all cores added up; KinSync's share is 0.11 % |
+| Kept the phone awake (wake locks) | 13 s | |
+| Background jobs | 72 runs, 19 s in total | |
+| Motion sensor | on all the time; it is a low-power sensor that other apps used as well | |
+| Android's estimate of energy used | 5.8 mAh, 0.12 % of the learned capacity of 4934 mAh | |
+
+- 5.2 of the 5.8 mAh are the screen during the 3 minutes in which KinSync was open. The background work
+  is about 0.7 mAh.
+- The monitoring service ran for the whole time. Android did not close it, and there was no crash.
+- Android's estimates explain only about a third of the energy the phone really used. Even three times
+  KinSync's estimate is below 0.5 %, so the goal is met with a wide margin.
+- **Limits:** one phone, one day, and no comparison day without KinSync. Work that Google Play services and
+  Android do for KinSync (activity recognition, app usage) is counted for them, not for KinSync. The
+  measurement is to be repeated with the pilot users in Phase-4.
+- HyperOS also shows a battery capacity of "4.00 mAh" and wrong totals based on it. The numbers above do not
+  use them.
 
 ## 8. Decisions (2026-12-25)
 
@@ -515,6 +534,7 @@ same time. The goal is less than 5 % a day (NFR-3).
 | `e74925b` | 2026-12-29 | P8 on the demo phone |
 | `3e9e891` | 2026-12-29 | Charging events and battery method recorded |
 | `58bfb6e` | 2026-12-29 | Charging events on the demo phone |
+| `9d80998` | 2026-12-29 | P9: demo script, feature map, topics for the guide |
 
 ### kinsync-api
 | SHA | Date | Summary |
@@ -538,3 +558,4 @@ same time. The goal is less than 5 % a day (NFR-3).
 | `0057dce` | 2026-12-29 | P7: caregiver alerts and pushes (on the caregiver's phone since 2026-12-29) |
 | `640d8a4` | 2026-12-29 | P8: vacation mode, database version 6 (on the demo phone since 2026-12-29) |
 | `78bdd3a` | 2026-12-29 | Charging events, consent version 4, database version 7 |
+| `ce3fda3` | 2026-12-29 | Version `0.3.0-phase3` |
