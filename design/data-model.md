@@ -7,7 +7,7 @@
 Created by the first Alembic migration in kinsync-api (`migrations/versions/0001_phase_3_schema.py`,
 run on the VM on 2026-12-27). Migration `0002_push_retry_time.py` adds
 `alert_deliveries.next_attempt_at` (P7). Migration `0003_last_active.py` adds `last_active` and
-`pairings.last_checked_at` (P11, not deployed yet).
+`pairings.last_checked_at` (P11, run on the VM on 2027-01-01).
 
 ```mermaid
 erDiagram

@@ -31,7 +31,7 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 | FR-3.2 | Descriptive stats, ready after 7 days | 3 | and: Baseline Engine | and `fd0a3f7`: `UsualDayCalculatorTest`, `BaselineUpdaterTest` | 🟡 |
 | FR-3.3 | Nightly recompute | 3 | and: Baseline Engine (WorkManager) | and `fd0a3f7`: `BaselineWorkerTest`; first nightly run on the demo phone 2026-12-28 03:31 | ✅ |
 | FR-4.1 | Periodic local deviation check | 3 | and: `heartbeat/` (`Nudge`, `NudgePlan`) | P6: `NudgeTest`, `CheckInRulesTest`; demo phone open | 🟡 |
-| FR-4.2 | In-app nudge | 3 | and: `heartbeat/`, summary screen | P6: `SystemNudgeNotifierTest`, `SummaryContentTest`; demo phone open | 🟡 |
+| FR-4.2 | In-app nudge | 3 | and: `heartbeat/`, `ui/home/` | P6: `SystemNudgeNotifierTest`, `SummaryContentTest`; P12: `ElderHomeTest`; demo phone open | 🟡 |
 | FR-4.3 | Grace period → missed | 3 | and: `heartbeat/` | P6: `NudgeTest`; demo phone open | 🟡 |
 | FR-4.4 | Backend dead-man's switch | 3 | api: `internal/scheduler.py`, `escalation.py` | P7: `test_escalation.py`, `test_scheduler.py`; live test 2026-12-29 | 🟡 |
 | FR-4.5 | Push to all caregivers | 3 | api: `internal/escalation.py`, `push.py` | P7: `test_escalation.py`; real push 2026-12-29 to one caregiver | 🟡 |
@@ -53,7 +53,7 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 | FR-9.4 | Elder switches sharing off | 3 (P11, P13) | and · api: `internal/last_active.py` | P11: `test_last_active.py`; app open | 🟡 |
 | FR-9.5 | Elder sees who asked | 3 (P11, P13) | and · api: `/pairings` | P11: `test_last_active.py`; app open | 🟡 |
 | FR-9.6 | No effect on deadline, nudge or alert | 3 (P11, P13) | and · api | P11: `test_report_never_touches_the_alerts`; app open | 🟡 |
-| FR-9.7 | Only the newest time kept | 3 (P11) | api: `LAST_ACTIVE` | P11: `test_only_the_newest_time_is_kept`; deploy open | 🟡 |
+| FR-9.7 | Only the newest time kept | 3 (P11) | api: `LAST_ACTIVE` | P11: `test_only_the_newest_time_is_kept`; deployed 2027-01-01 | ✅ |
 
 ## Non-functional requirements
 

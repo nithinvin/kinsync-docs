@@ -44,7 +44,7 @@ The day before any review / Open House.
    3. "Notice walking and resting" → "Allow" → allow "Physical activity".
    4. Battery optimization → "Allow background activity" → confirm; allow notifications (13+).
 5. **Check the screens:**
-   - "Your day so far" (main screen): first unlock, unlocks, screen time and top apps look
+   - "Your day so far" (the app opens on it, from Phase-3 P12 on "My family" with a button to it): first unlock, unlocks, screen time and top apps look
      right for the day; "Last moved" and still / walking / in a vehicle are filled in (no
      "Allow physical activity" button — if there is one, tap it and allow).
    - "My day, hour by hour" (timeline): the band and the list show the day's unlocks, apps,

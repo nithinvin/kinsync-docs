@@ -42,7 +42,7 @@ of done, deviations, commit log.
 | Item | Status | Detail |
 |---|---|---|
 | Nightly PostgreSQL backups (peer auth) on the VM | ✅ Set up 2026-12-25, test restore passed; nightly runs confirmed 2026-12-27 | [runbook](../runbooks/postgres-backup-restore.md) § A |
-| Deploy kinsync-api `main` to the VM | ✅ 2026-12-29: VM runs `ae8bd0e` | [deploy runbook](../runbooks/deploy-api.md) § B |
+| Deploy kinsync-api `main` to the VM | ✅ 2027-01-01: VM runs `de51084` | [deploy runbook](../runbooks/deploy-api.md) § B |
 | Configure ktlint + detekt in kinsync-android | ⏳ Deferred until needed | kinsync-android `CONSTITUTION.md` §II |
 | Continuous integration (GitHub Actions) | ➖ Not planned — team decision 2026-10-04; run quality gates locally before pushing | [common principles § 6](../engineering/common-principles.md#6-git-workflow) |
 

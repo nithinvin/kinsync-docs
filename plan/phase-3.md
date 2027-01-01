@@ -77,8 +77,8 @@ Target dates were accepted on 2026-12-25. They leave 24 Jan free before the revi
 | P8 | 10 | Android vacation mode: dates, relaxed deadline, baseline exclusion, automatic end | A late first unlock raises no alert during vacation; 24 h of silence still does | 21 Jan | 🟡 built 2026-12-29; passes on emulators (§7g); on the demo phone since the same day, first real vacation open | android `640d8a4` |
 | P9 | 13 | Full run-through, demo script, feature map for Review IV, trackers, tag `review-4` in both code repos | End-to-end test recorded with times | 19 Jan (was 23 Jan), after P14 | 🟡 material ready 2026-12-29, to be updated for P10 to P14; run-through and tag open | — |
 | P10 | 19, 20 | Requirements FR-9, ADR-0008, API contract, data model, flows, privacy | Team reviews the documents | 3 Jan | ✅ approved 2027-01-01 | docs `9a784bb` |
-| P11 | 19, 20 | API: `last_active` table, `PUT` and `DELETE /last-active`, check with silent push, new fields in `/pairings` | Tests, also against PostgreSQL; the apps on the phones keep working after the deploy | 6 Jan | 🟡 built and tested 2027-01-01 (§7i); deploy open | api `de51084` |
-| P12 | 18 | Android: header with app name and heart, "My family" first with the question on top, new texts on both phones | Screen tests; both phones | 12 Jan | ⏳ | — |
+| P11 | 19, 20 | API: `last_active` table, `PUT` and `DELETE /last-active`, check with silent push, new fields in `/pairings` | Tests, also against PostgreSQL; the apps on the phones keep working after the deploy | 6 Jan | ✅ built, tested and deployed 2027-01-01 (§7i) | api `de51084` |
+| P12 | 18 | Android: header with app name and heart, "My family" first with the question on top, new texts on both phones | Screen tests; both phones | 12 Jan | 🟡 built 2027-01-01, passes on emulators (§7j); on the phones with P14 | android `2d7f599` |
 | P13 | 19, 20 | Android: hourly update, answer to a check, switch, "checked at", caregiver cards with "Check now", consent version 5 | Tests, including one that an hourly update never delays an alert; update from the installed version keeps all data | 12 Jan | ⏳ | — |
 | P14 | 15, 18–20 | Both phones: app closed for hours, offline, off, sharing off; new 24 h battery measurement | Checks in AC-9; battery below 5 % | 15 Jan | ⏳ | — |
 
@@ -88,10 +88,10 @@ one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the te
 
 ### Where to resume (state on 2027-01-01)
 
-**Next step: deploy the server part (P11), then the app screens (P12).** On 2027-01-01 the team added new
+**Next step: the last active time in the app (P13).** On 2027-01-01 the team added new
 home screens and the last active time (P10 to P14) to the scope agreed on 2026-12-29. The full run-through
 waits until they are on both phones. The battery result in §7h is valid for the app without them. The VM runs api
-`ae8bd0e` until P11. The elder's phone (the demo phone) runs android `78bdd3a`; the caregiver's
+`de51084` since 2027-01-01. The elder's phone (the demo phone) runs android `78bdd3a`; the caregiver's
 phone runs `0057dce` and needs no update for P8 or charging, because both change only the elder's side.
 
 **P9, review preparation:**
@@ -501,7 +501,26 @@ The goal is less than 5 % a day (NFR-3).
 - The migration was tried on a PostgreSQL database with a pairing and a deadline in it: both are kept, also when
   going back to the version before.
 - The apps now on the phones ignore the new fields in `/pairings`, so they need no update for the deploy.
+- Deployed on 2027-01-01 with migration `0003`. Checked from outside: `/health` and `/health/db` answer `ok`, all
+  15 endpoints are there, and the new ones answer `401` without a token.
 - **Not tested yet:** a real silent push to a phone. That needs the app part (P13).
+
+## 7j. New home screens (deliverable 18)
+
+**P12**, built 2027-01-01, not yet on the phones.
+
+- The elder's app opens on "My family". From there, buttons lead to "Your day so far", "My day, hour by hour",
+  "Vacation mode" and "See everything KinSync recorded". "Your day so far" no longer has these buttons.
+- "Everything OK?" is at the top of "My family", also when the page was scrolled down. It stays on "Your day so
+  far" too. A vacation that is on or planned comes next.
+- The main pages of both phones start with the green heart and "KinSync".
+- New texts: "Here for you" above the family's names, "Connect someone in your family" when there is nobody, and
+  "People you care for" on the caregiver's phone, with one card for each person. "My day" explains what it lists.
+- "My family" now asks the server for the list every 30 seconds instead of 5, because it is the main page. While a
+  code is shown it still asks every 5 seconds.
+- 280 unit tests pass, and 138 screen and database tests on Android 10 and on Android 15.
+- Tried on two emulators with a local server: pairing through the new screens, and a real question after
+  a one-minute test window, answered with "I'm OK" on "My family". Dark mode and large text were looked at too.
 
 ## 8. Decisions (2026-12-25)
 
@@ -566,6 +585,7 @@ The goal is less than 5 % a day (NFR-3).
 | `9d80998` | 2026-12-29 | P9: demo script, feature map, topics for the guide |
 | `9504bd7` | 2026-12-30 | 24-hour battery measurement recorded |
 | `9a784bb` | 2027-01-01 | P10: last active time and home screens specified |
+| `b0c3fd2` | 2027-01-01 | P11: server part recorded |
 
 ### kinsync-api
 | SHA | Date | Summary |
@@ -576,7 +596,7 @@ The goal is less than 5 % a day (NFR-3).
 | `f64dbc5` | 2026-12-28 | P5: heartbeat and consent withdrawal (deployed 2026-12-28) |
 | `ae8bd0e` | 2026-12-29 | P7: alert scheduler, push and alert endpoints (deployed 2026-12-29) |
 | `bbe2718` | 2026-12-29 | Documentation only: what comes after P7 |
-| `de51084` | 2027-01-01 | P11: last active time, "Check now", migration 0003 |
+| `de51084` | 2027-01-01 | P11: last active time, "Check now", migration 0003 (deployed 2027-01-01) |
 
 ### kinsync-android
 | SHA | Date | Summary |
@@ -591,3 +611,4 @@ The goal is less than 5 % a day (NFR-3).
 | `640d8a4` | 2026-12-29 | P8: vacation mode, database version 6 (on the demo phone since 2026-12-29) |
 | `78bdd3a` | 2026-12-29 | Charging events, consent version 4, database version 7 |
 | `ce3fda3` | 2026-12-29 | Version `0.3.0-phase3` |
+| `2d7f599` | 2027-01-01 | P12: "My family" first, app name and heart, new texts |

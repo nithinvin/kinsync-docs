@@ -178,6 +178,6 @@ sequenceDiagram
 ## 4. Android onboarding (Phase-1, role selection added in Phase-3)
 
 Role selection. Caregiver: name → caregiver screen. Elder: consent → usage-access rationale (Settings deep-link) → battery-optimization allowlist
-(+ `POST_NOTIFICATIONS` on API 33+) → main screen ("Your day so far"; "My family" from Phase-3 P12). Each permission screen re-checks its
+(+ `POST_NOTIFICATIONS` on API 33+) → main page ("My family"; before Phase-3 P12 "Your day so far"). Each permission screen re-checks its
 permission on `ON_RESUME`. Details: kinsync-android
 [`docs/design.md`](https://github.com/nithinvin/kinsync-android/blob/main/docs/design.md).
