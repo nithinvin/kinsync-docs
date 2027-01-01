@@ -79,7 +79,7 @@ Target dates were accepted on 2026-12-25. They leave 24 Jan free before the revi
 | P10 | 19, 20 | Requirements FR-9, ADR-0008, API contract, data model, flows, privacy | Team reviews the documents | 3 Jan | ✅ approved 2027-01-01 | docs `9a784bb` |
 | P11 | 19, 20 | API: `last_active` table, `PUT` and `DELETE /last-active`, check with silent push, new fields in `/pairings` | Tests, also against PostgreSQL; the apps on the phones keep working after the deploy | 6 Jan | ✅ built, tested and deployed 2027-01-01 (§7i) | api `de51084` |
 | P12 | 18 | Android: header with app name and heart, "My family" first with the question on top, new texts on both phones | Screen tests; both phones | 12 Jan | 🟡 built 2027-01-01, passes on emulators (§7j); on the phones with P14 | android `2d7f599` |
-| P13 | 19, 20 | Android: hourly update, answer to a check, switch, "checked at", caregiver cards with "Check now", consent version 5 | Tests, including one that an hourly update never delays an alert; update from the installed version keeps all data | 12 Jan | 🟡 built 2027-01-01, passes on emulators (§7i); on the phones with P14 | android `501a7aa` |
+| P13 | 19, 20 | Android: hourly update, answer to a check, switch, "checked at", caregiver cards with "Check now", consent version 5 | Tests, including one that an hourly update never delays an alert; update from the installed version keeps all data | 12 Jan | 🟡 built 2027-01-01, passes on emulators (§7i); on the phones with P14 | android `501a7aa`, `f90645e` |
 | P14 | 15, 18–20 | Both phones: app closed for hours, offline, off, sharing off; new 24 h battery measurement | Checks in AC-9; battery below 5 % | 15 Jan | ⏳ | — |
 
 **If time runs short:** drop the Nice items first, then reduce P7's caregiver view to the push and
@@ -88,12 +88,37 @@ one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the te
 
 ### Where to resume (state on 2027-01-01)
 
-**Next step: both phones (P14).** Back up and install first, then agree to the new consent text on the
-elder's phone at once, because KinSync pauses until then. On 2027-01-01 the team added new
-home screens and the last active time (P10 to P14) to the scope agreed on 2026-12-29. The full run-through
-waits until they are on both phones. The battery result in §7h is valid for the app without them. The VM runs api
-`de51084` since 2027-01-01. The elder's phone (the demo phone) runs android `78bdd3a`; the caregiver's
-phone runs `0057dce` and needs no update for P8 or charging, because both change only the elder's side.
+**Next step: both phones (P14).** P10 to P13 are built, reviewed and pushed; the code to install is android
+`f90645e` (normal build, version `0.3.0-phase3`). The VM runs api `de51084` since 2027-01-01 and needs no
+change. The elder's phone (the demo phone) still runs android `78bdd3a` with consent version 4, the caregiver's
+phone `0057dce`. The battery result in §7h is valid only for the app without the last active time.
+
+**P14, in this order:**
+
+- [ ] Back up the database of the elder's phone and verify the copy; keep the installed APK of both phones
+- [ ] Install on both phones with `adb -s <serial> install -r` (never uninstall, never clear the data)
+- [ ] Elder's phone: open KinSync and agree to the new text **at once**. KinSync pauses until then, and the
+      deadline that the server holds goes on
+- [ ] Elder's phone: days, usual day, deadline and the connected family are still there; "My family" opens first
+- [ ] Caregiver's phone: the elder's card shows the last active time; "Check now" answers through a **real**
+      silent push (only imitated on the emulators so far)
+- [ ] "Check now" after KinSync on the elder's phone has been closed for hours, and in the morning after a night
+      at rest; note how late the hourly updates come
+- [ ] Elder's phone offline, then switched off: "did not answer" after about 30 seconds, last known time stays
+- [ ] Sharing switched off, also while offline: the time disappears for the caregiver, the deadline stays
+- [ ] "Priya checked …" line on the elder's phone; a second check within 5 minutes is refused with the waiting time
+- [ ] New 24-hour battery measurement with this version, method as in §7h (phone unplugged, target below 5 %)
+- [ ] Record the results in §7i and §7j, the traceability matrix (FR-9, NFR-3) and the phone versions above
+
+**After P14, to finish P9:** update the demo script, the topics for the guide, the feature map (and its PDF), the
+draft of review-4.md (test numbers: 300 unit and 153 instrumented tests in the app, 188 in the backend), the
+runbook for the demo phone and the code repos' docs. Then do the full run-through and set the tags.
+
+**Open questions to the team:** the answer on neck and eye strain (proposal: a break reminder only, no camera; to
+be discussed with the guide); care helper role as Must for Phase-4; who did what in Phase-3; slides yes or no.
+
+**Known limit:** the repeat of a consent withdrawal (`WithdrawalWorker`) can still get lost in the way described in
+§7i, because no alarm runs after "Stop monitoring". Opening KinSync starts it again. Decide after Review IV.
 
 **P9, review preparation:**
 
@@ -511,7 +536,7 @@ The goal is less than 5 % a day (NFR-3).
   has the switch and shows, for example, "Priya checked today at 14:10".
 - The caregiver sees when each person was last active, when the phone last reported, and "Check now". After 3
   hours without a report a line says that the phone may be off, at rest or without internet.
-- 300 unit tests pass, and 151 screen and database tests on Android 10 and on Android 15. One test sends 30
+- 300 unit tests pass, and 153 screen and database tests on Android 10 and on Android 15. One test sends 30
   hours of updates: the deadline stays the same and no heartbeat is sent (FR-9.6).
 - Tried on two emulators with a local server, updating a paired elder app from P12:
   - Nothing was sent before the elder agreed to the new text. The pairing was kept.
@@ -521,9 +546,11 @@ The goal is less than 5 % a day (NFR-3).
   - Switched off while offline, the time was deleted 2 seconds after the phone was online again.
   - "Stop monitoring" deleted everything and ended the hourly updates.
 - **Found while testing:** a periodic WorkManager job can lose its next run if another job is added at the
-  moment it finishes. The hourly update therefore uses an alarm of its own. The app-usage job (every 15 minutes)
-  and the nightly usual day still use periodic jobs; they recover when Android starts KinSync again. Team to
-  decide whether to change them too.
+  moment it finishes, and then stays away until Android starts KinSync again. All three regular jobs (app usage,
+  usual day, last active time) are therefore started by alarms now. The repeat of an undelivered heartbeat had the
+  same weakness, which could have caused a false alert; each alarm now starts it again.
+  - Tried on both emulators with an update from the version on the elder's phone (`78bdd3a`): the old periodic
+    jobs are gone, the nightly job ran by itself after 03:30, and the app-usage job ran again by itself.
 - **Not tested yet:** a real silent push through Google (the emulator test imitated its arrival), and how long
   Android delays the hourly update on the real phones. Both belong to P14.
 
@@ -609,6 +636,7 @@ The goal is less than 5 % a day (NFR-3).
 | `9a784bb` | 2027-01-01 | P10: last active time and home screens specified |
 | `b0c3fd2` | 2027-01-01 | P11: server part recorded |
 | `42846b7` | 2027-01-01 | P11 deploy and P12 recorded |
+| `dccbbbb` | 2027-01-01 | P13 recorded |
 
 ### kinsync-api
 | SHA | Date | Summary |
@@ -636,3 +664,4 @@ The goal is less than 5 % a day (NFR-3).
 | `ce3fda3` | 2026-12-29 | Version `0.3.0-phase3` |
 | `2d7f599` | 2027-01-01 | P12: "My family" first, app name and heart, new texts |
 | `501a7aa` | 2027-01-01 | P13: last active time, "Check now", consent version 5 |
+| `f90645e` | 2027-01-01 | P13: regular jobs started by alarms, pending heartbeat repeated |
