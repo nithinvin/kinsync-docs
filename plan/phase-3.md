@@ -93,6 +93,21 @@ one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the te
 change. Both phones run android `f90645e` since 2027-01-01, and the elder's phone (the demo phone) has agreed to
 consent version 5. The next item is the battery measurement. The battery result in §7h is valid only for the app without the last active time.
 
+**Phones since 2027-01-01** (team decision):
+
+| Phone | Before | Now |
+|---|---|---|
+| First elder's phone (Android 15) | Demo phone | Stays an elder's phone with all its data since September. The P14 checks and the battery measurement go on here |
+| Second phone (Android 16) | Caregiver's phone | KinSync uninstalled and set up again as an **elder's phone**, carried every day by a team member. **Demo phone for Review IV** |
+| Third phone | — | **Caregiver's phone for the demo**, connected to both elder's phones |
+
+In notes dated up to 2027-01-01, "demo phone" means the first elder's phone and "caregiver's phone" the second phone.
+Three entries (old or made by mistake) were deleted from the server on 2027-01-01, after a backup.
+
+- [ ] Second and third phone: check that they run `f90645e`; older builds have no "Check now"
+- [ ] Second phone: collects every day; "Your usual day" appears after 7 usable days (from about 2027-01-09)
+- [ ] Second phone: screen lock, battery exemption and "Autostart" are set; a real push reaches it and the third phone
+
 **P14, in this order:**
 
 - [x] Back up the database of the elder's phone and verify the copy; keep the installed APK of both phones
@@ -130,7 +145,7 @@ be discussed with the guide); care helper role as Must for Phase-4; who did what
 - [x] Live API compared with the contract: the same 12 endpoints (2026-12-29), again with 15 on 2027-01-01
 - [x] App version `0.3.0-phase3`
 - [x] Battery result entered in §7h, the traceability matrix, the feature map and the demo script (2026-12-30)
-- [ ] Full run-through on both phones following the demo script, with times
+- [ ] Full run-through on the second (elder) and third (caregiver) phone following the demo script, with times
 - [ ] Tag `review-4` in both code repos, after the run-through has passed
 - [ ] Slides, if the team wants a deck as at Review III
 
@@ -587,7 +602,8 @@ The goal is less than 5 % a day (NFR-3).
 ## 8. Decisions (2026-12-25)
 
 1. Owners and target dates in this plan are accepted.
-2. Caregiver phone for tests and the demo: Nithin's second Android phone.
+2. Caregiver phone for tests and the demo: Nithin's second Android phone. Changed on 2027-01-01: that phone is now
+   the elder's phone for the demo, and a third phone is the caregiver's (§4, "Where to resume").
 3. Nithin creates and owns the Firebase project. Done 2026-12-25: Android app `com.kinsync.android`
    registered; `google-services.json` is in the local kinsync-android `app/` folder and ignored by
    git. The service-account key is created only in P7.

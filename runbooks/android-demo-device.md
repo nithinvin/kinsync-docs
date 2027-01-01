@@ -1,12 +1,18 @@
 # Runbook: Prepare an Android phone for a review demo
 
 **Last verified:** 2027-01-01 — version `0.3.0-phase3` (kinsync-android `f90645e`) installed in place after steps 1
-to 3, on the demo phone and on the caregiver's phone. Every database upgrade so far (v1 → v7) kept all data
+to 3, on the two phones used until then (see below). Every database upgrade so far (v1 → v7) kept all data
 (unlock history kept from 2026-09-14). The demo run-through for Review IV is still open.
 
-**Demo phone:** Redmi Note 13 5G, Android 15 (API 35, HyperOS), Google Play services present,
-significant-motion sensor present. It has been collecting since 2026-09-14 — **its data is the
-demo; never uninstall or clear the app.**
+**Demo phone since 2027-01-01:** the team's second phone (Xiaomi, Android 16). It was the caregiver's phone before;
+KinSync was uninstalled and set up again for an elder. It collects since 2027-01-01 and needs 7 usable days before it
+shows "Your usual day". **Never uninstall or clear the app.**
+
+**First elder's phone, the demo phone until then:** Redmi Note 13 5G, Android 15 (API 35, HyperOS), Google Play
+services present, significant-motion sensor present. It has been collecting since 2026-09-14 and stays in use as the
+phone for long-term checks: **never uninstall or clear the app there either.**
+
+**Caregiver's phone for the demo:** a third phone, connected to both elder's phones.
 
 ## Purpose / When to use
 The day before any review / Open House.
@@ -51,8 +57,8 @@ The day before any review / Open House.
 5. **Check the screens:**
    - "My family" (the app opens on it): the connected caregivers, "Expected again by", and the switch "Show my family
      when I was last active".
-   - Caregiver's phone: "Last active …" on the elder's card; "Check now" answers within seconds. Tap it by hand: the
-     caregiver's phone (Android 16) refuses taps sent with `adb shell input`.
+   - Caregiver's phone: "Last active …" on the elder's card; "Check now" answers within seconds. Tap by hand:
+     the Android 16 phone refuses taps sent with `adb shell input`.
    - "Your day so far" (button on "My family"): first unlock, unlocks, screen time and top apps look
      right for the day; "Last moved" and still / walking / in a vehicle are filled in (no
      "Allow physical activity" button — if there is one, tap it and allow).

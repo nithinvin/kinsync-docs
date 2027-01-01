@@ -5,8 +5,11 @@
 **App version:** kinsync-android `0.3.0-phase3`, tag `review-4`.
 **Length:** about 19 minutes, then the [topics for the guide](guide-topics.md).
 
-Two phones: **E** is the elder's phone (the demo phone, real data since September), **C** is the caregiver's
-phone. Never uninstall KinSync on E or clear its data.
+Two phones: **E** is the elder's phone (the demo phone, carried every day by a team member, real data since
+2027-01-01), **C** is the caregiver's phone. Never uninstall KinSync on E or clear its data.
+
+C is also connected to a second elder's phone, which has data since September. C therefore shows
+two cards: always use the card of E. An alert on the other card during the demo would be a real one.
 
 ## Times to know
 
@@ -108,7 +111,7 @@ The test version must not stay on E.
   known limit and one of the topics for the guide.
 - **Does charging the phone count as a sign of life?** No. Power can come back without a person.
 - **What if the elder forgets vacation mode?** KinSync asks "Everything OK?" first.
-- **Battery?** We measured 24 hours on the demo phone. KinSync used about 1 minute of processor time, 0.1 % of
+- **Battery?** We measured 24 hours on the elder's phone that has data since September. KinSync used about 1 minute of processor time, 0.1 % of
   the phone's total. Android estimates 0.12 % of the battery; our goal is below 5 %. That was before the last
   active time was added. _(Replace with the result of the second measurement, 2027-01-01 to 02.)_ It is one
   phone and one day, and work that Google Play services does for KinSync is not included, so we will repeat it with the
