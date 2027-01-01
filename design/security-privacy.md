@@ -1,6 +1,6 @@
 # KinSync — Security & Privacy Design
 
-**Last updated:** 2027-01-01 (last active time specified)
+**Last updated:** 2027-01-01 (last active time built)
 **Requirements covered:** NFR-1 (Privacy), NFR-4 (Security), FR-7 (Consent), FR-9 (Last active time)
 
 ## 1. Privacy by construction
@@ -8,7 +8,7 @@
 | Control | Where | Status |
 |---|---|---|
 | Raw events stored only in on-device Room DB | Android `data/`, `collector/` | ✅ Phase-1 |
-| Only derived signals transmitted: heartbeat with the next check-in deadline; from P13 also the last active time | Android `heartbeat/`; the API refuses unknown fields | ✅ Phase-3 P5 |
+| Only derived signals transmitted: heartbeat with the next check-in deadline; since P13 also the last active time | Android `heartbeat/`, `lastactive/`; the API refuses unknown fields | ✅ Phase-3 P5 |
 | Only the latest deadline kept, no heartbeat history | `CHECK_INS` in [data-model.md](data-model.md) | ✅ Phase-3 P5 |
 | Vacation dates stay on the phone and are deleted after 30 days | Android `vacation/`; [ADR-0007](decisions/0007-phone-computed-check-in-deadline.md) | 🟡 Phase-3 P8, built 2026-12-29 |
 | Consent text names what is sent: display name, push token, time of the latest heartbeat, next deadline | Versioned consent, since version 3; the caregiver sees the same facts when entering a name | ✅ Phase-3 P4 |
@@ -21,19 +21,20 @@
 
 ### Last active time: what changes (2027-01-01)
 
-Until now no activity time left the phone. From P13 one does: when the phone was last used
+Until P13 no activity time left the phone. Since then one does: when the phone was last used
 ([ADR-0008](decisions/0008-share-last-active-time.md)).
 
 | Risk | Control | Status |
 |---|---|---|
-| The elder does not know that the time is shared | Consent version 5 names the time, how often it is sent and who sees it; nothing is sent before the elder agrees | ⏳ P13 |
-| The elder does not want it | Switch on "My family"; the server deletes the time and alerts keep working | ⏳ P11, P13 |
-| A caregiver watches the elder all day | The elder sees when each caregiver last checked; at most one check in 5 minutes | ⏳ P11, P13 |
-| The server learns a daily pattern | Only the newest time is stored, and times are not written to the KinSync log. The server still receives every update | ⏳ P11 |
+| The elder does not know that the time is shared | Consent version 5 names the time, how often it is sent and who sees it; nothing is sent before the elder agrees | 🟡 P13, built |
+| The elder does not want it | Switch on "My family"; the server deletes the time and alerts keep working | 🟡 P13, built |
+| A caregiver watches the elder all day | The elder sees when each caregiver last checked; at most one check in 5 minutes | 🟡 P13, built |
+| The server learns a daily pattern | Only the newest time is stored, and times are not written to the KinSync log. The server still receives every update | ✅ P11 |
 | Old times survive in backups | Backups are readable only on the VM and deleted after 14 days; switching off does not reach into them | Accepted |
-| Strangers ask for the time | Only linked caregivers; the same `404` for unknown and unlinked elders | ⏳ P11 |
-| Google sees the time | The silent push carries no name and no time; the answer goes straight to the server | ⏳ P11 |
-| A reporting phone hides an emergency | Separate message that never changes a deadline, a nudge or an alert; covered by a test | ⏳ P11, P13 |
+| Strangers ask for the time | Only linked caregivers; the same `404` for unknown and unlinked elders | ✅ P11 |
+| Google sees the time | The silent push carries no name and no time; the answer goes straight to the server | ✅ P11 |
+| Google learns that the elder's phone uses KinSync | The phone needs a push address; the consent text says so. Firebase is not contacted before the elder agrees, and the address is given up when consent is withdrawn | 🟡 P13, built |
+| A reporting phone hides an emergency | Separate message that never changes a deadline, a nudge or an alert; covered by tests on both sides | 🟡 P13, built |
 
 ## 2. Android client threat notes
 

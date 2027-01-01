@@ -79,7 +79,7 @@ Target dates were accepted on 2026-12-25. They leave 24 Jan free before the revi
 | P10 | 19, 20 | Requirements FR-9, ADR-0008, API contract, data model, flows, privacy | Team reviews the documents | 3 Jan | ✅ approved 2027-01-01 | docs `9a784bb` |
 | P11 | 19, 20 | API: `last_active` table, `PUT` and `DELETE /last-active`, check with silent push, new fields in `/pairings` | Tests, also against PostgreSQL; the apps on the phones keep working after the deploy | 6 Jan | ✅ built, tested and deployed 2027-01-01 (§7i) | api `de51084` |
 | P12 | 18 | Android: header with app name and heart, "My family" first with the question on top, new texts on both phones | Screen tests; both phones | 12 Jan | 🟡 built 2027-01-01, passes on emulators (§7j); on the phones with P14 | android `2d7f599` |
-| P13 | 19, 20 | Android: hourly update, answer to a check, switch, "checked at", caregiver cards with "Check now", consent version 5 | Tests, including one that an hourly update never delays an alert; update from the installed version keeps all data | 12 Jan | ⏳ | — |
+| P13 | 19, 20 | Android: hourly update, answer to a check, switch, "checked at", caregiver cards with "Check now", consent version 5 | Tests, including one that an hourly update never delays an alert; update from the installed version keeps all data | 12 Jan | 🟡 built 2027-01-01, passes on emulators (§7i); on the phones with P14 | android `501a7aa` |
 | P14 | 15, 18–20 | Both phones: app closed for hours, offline, off, sharing off; new 24 h battery measurement | Checks in AC-9; battery below 5 % | 15 Jan | ⏳ | — |
 
 **If time runs short:** drop the Nice items first, then reduce P7's caregiver view to the push and
@@ -88,7 +88,8 @@ one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the te
 
 ### Where to resume (state on 2027-01-01)
 
-**Next step: the last active time in the app (P13).** On 2027-01-01 the team added new
+**Next step: both phones (P14).** Back up and install first, then agree to the new consent text on the
+elder's phone at once, because KinSync pauses until then. On 2027-01-01 the team added new
 home screens and the last active time (P10 to P14) to the scope agreed on 2026-12-29. The full run-through
 waits until they are on both phones. The battery result in §7h is valid for the app without them. The VM runs api
 `de51084` since 2027-01-01. The elder's phone (the demo phone) runs android `78bdd3a`; the caregiver's
@@ -137,7 +138,7 @@ active time [ADR-0008](../design/decisions/0008-share-last-active-time.md).
 - **A heartbeat means a person was active, not that the phone is on.** It is sent after an unlock
   or a tap on the nudge. A background job must never send one by itself, otherwise a charging phone
   would hide an emergency.
-- **The last active time is a separate message** (P11 to P13). It is sent every hour by a background job, so
+- **The last active time is a separate message** (P11 to P13). It is sent every hour without a person, so
   it must never move the deadline, answer the question or change an alert.
 - **The phone sends the next deadline.** Each heartbeat carries the time by which the next sign of
   activity is expected, in UTC. The backend only checks whether that time has passed without a newer
@@ -503,7 +504,28 @@ The goal is less than 5 % a day (NFR-3).
 - The apps now on the phones ignore the new fields in `/pairings`, so they need no update for the deploy.
 - Deployed on 2027-01-01 with migration `0003`. Checked from outside: `/health` and `/health/db` answer `ok`, all
   15 endpoints are there, and the new ones answer `401` without a token.
-- **Not tested yet:** a real silent push to a phone. That needs the app part (P13).
+
+**App part (P13)**, built 2027-01-01, not yet on the phones.
+
+- The elder's phone sends the last active time about every hour and answers "Check now" by itself. "My family"
+  has the switch and shows, for example, "Priya checked today at 14:10".
+- The caregiver sees when each person was last active, when the phone last reported, and "Check now". After 3
+  hours without a report a line says that the phone may be off, at rest or without internet.
+- 300 unit tests pass, and 151 screen and database tests on Android 10 and on Android 15. One test sends 30
+  hours of updates: the deadline stays the same and no heartbeat is sent (FR-9.6).
+- Tried on two emulators with a local server, updating a paired elder app from P12:
+  - Nothing was sent before the elder agreed to the new text. The pairing was kept.
+  - The time was exactly when the screen was switched off. A screen that lit up by itself did not change it.
+  - The phone answered "Check now" also after its app process had been ended.
+  - Offline, the caregiver read "did not answer" after 31 seconds and still saw the last known time.
+  - Switched off while offline, the time was deleted 2 seconds after the phone was online again.
+  - "Stop monitoring" deleted everything and ended the hourly updates.
+- **Found while testing:** a periodic WorkManager job can lose its next run if another job is added at the
+  moment it finishes. The hourly update therefore uses an alarm of its own. The app-usage job (every 15 minutes)
+  and the nightly usual day still use periodic jobs; they recover when Android starts KinSync again. Team to
+  decide whether to change them too.
+- **Not tested yet:** a real silent push through Google (the emulator test imitated its arrival), and how long
+  Android delays the hourly update on the real phones. Both belong to P14.
 
 ## 7j. New home screens (deliverable 18)
 
@@ -586,6 +608,7 @@ The goal is less than 5 % a day (NFR-3).
 | `9504bd7` | 2026-12-30 | 24-hour battery measurement recorded |
 | `9a784bb` | 2027-01-01 | P10: last active time and home screens specified |
 | `b0c3fd2` | 2027-01-01 | P11: server part recorded |
+| `42846b7` | 2027-01-01 | P11 deploy and P12 recorded |
 
 ### kinsync-api
 | SHA | Date | Summary |
@@ -612,3 +635,4 @@ The goal is less than 5 % a day (NFR-3).
 | `78bdd3a` | 2026-12-29 | Charging events, consent version 4, database version 7 |
 | `ce3fda3` | 2026-12-29 | Version `0.3.0-phase3` |
 | `2d7f599` | 2027-01-01 | P12: "My family" first, app name and heart, new texts |
+| `501a7aa` | 2027-01-01 | P13: last active time, "Check now", consent version 5 |
