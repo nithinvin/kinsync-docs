@@ -1,7 +1,7 @@
 # KinSync — API Contract (kinsync-api ↔ kinsync-android)
 
 **Base URL (production):** `https://kinsync.ddns.net`
-**Last updated:** 2027-01-01 (last active time specified, not built yet)
+**Last updated:** 2027-01-01 (last active time built, not deployed yet)
 
 This is the single source of truth for the HTTP interface between the two code repos. Change
 this file **first**, in the same phase, before changing either implementation. FastAPI's live
@@ -32,9 +32,9 @@ OpenAPI schema (`/docs`, `/openapi.json`) must agree with this file.
 | POST | `/pair/redeem` | Caregiver redeems a pairing code | 3 | ✅ live |
 | GET | `/pairings` | List the profiles linked to the caller | 3 | ✅ live |
 | POST | `/heartbeat` | Elder app reports activity and the next deadline | 3 | ✅ live |
-| PUT | `/last-active` | Elder app reports when the phone was last used | 3 | ⏳ P11 |
-| DELETE | `/last-active` | Elder switches sharing off | 3 | ⏳ P11 |
-| POST | `/last-active/{elder_id}/check` | Caregiver asks the elder's phone for the current time | 3 | ⏳ P11 |
+| PUT | `/last-active` | Elder app reports when the phone was last used | 3 | 🟡 built, not deployed |
+| DELETE | `/last-active` | Elder switches sharing off | 3 | 🟡 built, not deployed |
+| POST | `/last-active/{elder_id}/check` | Caregiver asks the elder's phone for the current time | 3 | 🟡 built, not deployed |
 | GET | `/alerts` | Caregiver lists alerts for their linked elder(s) | 3 | ✅ live |
 | GET | `/alerts/{id}` | Alert detail | 3 | ✅ live |
 | POST | `/alerts/{id}/acknowledge` | Caregiver resolves an alert | 3 | ✅ live |
@@ -145,7 +145,7 @@ Rate limits answer `429` with a `Retry-After` header in seconds.
   ```
 - `204 No Content`. The server stores the time of receipt as `reported_at`. A `last_active_at` earlier than
   the stored one does not replace it, so late deliveries are harmless.
-- `422` if the time is more than 5 minutes in the future. A smaller difference between the clocks is
+- `422` if the time is more than 5 minutes in the future or more than a year old. A smaller difference between the clocks is
   accepted and stored as the present time.
 - It never changes the check-in deadline or an alert (FR-9.6).
 

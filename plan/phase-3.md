@@ -76,8 +76,8 @@ Target dates were accepted on 2026-12-25. They leave 24 Jan free before the revi
 | P7 | 8, 9 | API scheduler, FCM, `/alerts`; Android caregiver push and alert list | Elder phone switched off → caregiver phone gets exactly one alert → resolved | 19 Jan | 🟡 built, deployed and installed 2026-12-29; real push received (§7f); test with the elder's phone switched off open | api `ae8bd0e`, android `0057dce` |
 | P8 | 10 | Android vacation mode: dates, relaxed deadline, baseline exclusion, automatic end | A late first unlock raises no alert during vacation; 24 h of silence still does | 21 Jan | 🟡 built 2026-12-29; passes on emulators (§7g); on the demo phone since the same day, first real vacation open | android `640d8a4` |
 | P9 | 13 | Full run-through, demo script, feature map for Review IV, trackers, tag `review-4` in both code repos | End-to-end test recorded with times | 19 Jan (was 23 Jan), after P14 | 🟡 material ready 2026-12-29, to be updated for P10 to P14; run-through and tag open | — |
-| P10 | 19, 20 | Requirements FR-9, ADR-0008, API contract, data model, flows, privacy | Team reviews the documents | 3 Jan | 🟡 written 2027-01-01, review open | — |
-| P11 | 19, 20 | API: `last_active` table, `PUT` and `DELETE /last-active`, check with silent push, new fields in `/pairings` | Tests, also against PostgreSQL; the apps on the phones keep working after the deploy | 6 Jan | ⏳ | — |
+| P10 | 19, 20 | Requirements FR-9, ADR-0008, API contract, data model, flows, privacy | Team reviews the documents | 3 Jan | ✅ approved 2027-01-01 | docs `9a784bb` |
+| P11 | 19, 20 | API: `last_active` table, `PUT` and `DELETE /last-active`, check with silent push, new fields in `/pairings` | Tests, also against PostgreSQL; the apps on the phones keep working after the deploy | 6 Jan | 🟡 built and tested 2027-01-01 (§7i); deploy open | api `de51084` |
 | P12 | 18 | Android: header with app name and heart, "My family" first with the question on top, new texts on both phones | Screen tests; both phones | 12 Jan | ⏳ | — |
 | P13 | 19, 20 | Android: hourly update, answer to a check, switch, "checked at", caregiver cards with "Check now", consent version 5 | Tests, including one that an hourly update never delays an alert; update from the installed version keeps all data | 12 Jan | ⏳ | — |
 | P14 | 15, 18–20 | Both phones: app closed for hours, offline, off, sharing off; new 24 h battery measurement | Checks in AC-9; battery below 5 % | 15 Jan | ⏳ | — |
@@ -88,7 +88,7 @@ one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the te
 
 ### Where to resume (state on 2027-01-01)
 
-**Next step: review the documents of P10, then build the server part (P11).** On 2027-01-01 the team added new
+**Next step: deploy the server part (P11), then the app screens (P12).** On 2027-01-01 the team added new
 home screens and the last active time (P10 to P14) to the scope agreed on 2026-12-29. The full run-through
 waits until they are on both phones. The battery result in §7h is valid for the app without them. The VM runs api
 `ae8bd0e` until P11. The elder's phone (the demo phone) runs android `78bdd3a`; the caregiver's
@@ -490,6 +490,19 @@ The goal is less than 5 % a day (NFR-3).
 - HyperOS also shows a battery capacity of "4.00 mAh" and wrong totals based on it. The numbers above do not
   use them.
 
+## 7i. Last active time (deliverables 19 and 20)
+
+**Server part (P11)**, built 2027-01-01. Three new calls, one new table and one new column, as in the
+[API contract](../design/api-contract.md).
+
+- 184 tests pass on SQLite; on PostgreSQL 18 all 188 pass, among them ten checks at the same moment that
+  send exactly one push. The quality gate passes.
+- One test checks that a report changes neither the deadline nor an open alert (FR-9.6).
+- The migration was tried on a PostgreSQL database with a pairing and a deadline in it: both are kept, also when
+  going back to the version before.
+- The apps now on the phones ignore the new fields in `/pairings`, so they need no update for the deploy.
+- **Not tested yet:** a real silent push to a phone. That needs the app part (P13).
+
 ## 8. Decisions (2026-12-25)
 
 1. Owners and target dates in this plan are accepted.
@@ -552,6 +565,7 @@ The goal is less than 5 % a day (NFR-3).
 | `58bfb6e` | 2026-12-29 | Charging events on the demo phone |
 | `9d80998` | 2026-12-29 | P9: demo script, feature map, topics for the guide |
 | `9504bd7` | 2026-12-30 | 24-hour battery measurement recorded |
+| `9a784bb` | 2027-01-01 | P10: last active time and home screens specified |
 
 ### kinsync-api
 | SHA | Date | Summary |
@@ -562,6 +576,7 @@ The goal is less than 5 % a day (NFR-3).
 | `f64dbc5` | 2026-12-28 | P5: heartbeat and consent withdrawal (deployed 2026-12-28) |
 | `ae8bd0e` | 2026-12-29 | P7: alert scheduler, push and alert endpoints (deployed 2026-12-29) |
 | `bbe2718` | 2026-12-29 | Documentation only: what comes after P7 |
+| `de51084` | 2027-01-01 | P11: last active time, "Check now", migration 0003 |
 
 ### kinsync-android
 | SHA | Date | Summary |
