@@ -1,6 +1,6 @@
 # KinSync — Requirements Traceability Matrix
 
-**Last updated:** 2027-01-01 (FR-9 last active time added; battery measured over 24 h; P5 heartbeat and withdrawal live; P6 nudge built; P7 live, first real push received; P8 vacation mode built; charging events on the demo phone)
+**Last updated:** 2027-01-01 (FR-9 last active time added and on both phones; battery measured over 24 h; P5 heartbeat and withdrawal live; P6 nudge built; P7 live, first real push received; P8 vacation mode built; charging events on the demo phone)
 
 Maps every requirement → planned phase → implementing module → evidence (tests / commits) →
 status. Update this file whenever a phase's work lands (see [../CLAUDE.md](../CLAUDE.md)).
@@ -47,12 +47,12 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 | FR-7.2 | Only derived signals leave device | 3 | and: Heartbeat Sync Client · api schema | No raw-activity table ([data-model](../design/data-model.md)); P5: `test_check_ins.py`, `CheckInDeadlineTest`, `HeartbeatSenderTest`; live 2026-12-28 (and `613584e`, api `f64dbc5`); last active time added to the requirement 2027-01-01, not built | 🟡 |
 | FR-7.3 | Revoke consent stops & unpairs | 1 → 3 | and: `consent/` · api | and `64e3b66` ("Stop monitoring" stops collection); P5: `test_elder_withdraws_everything`, `PairingRepositoryTest`; live 2026-12-28 (and `613584e`, api `f64dbc5`), withdrawal tried on emulators only | 🟡 |
 | FR-8.1–8.4 | Care helper role and daily checklist | 4 | and: UI · api | — | ⏳ |
-| FR-9.1 | Hourly last active time | 3 (P11, P13) | and: `lastactive/` · api: `internal/last_active.py` | P11: `test_last_active.py`; P13: `LastPhoneUseTest`, `LastActiveSenderTest`; phones open | 🟡 |
-| FR-9.2 | Caregiver sees last active time | 3 (P11, P13) | and: `ui/pairing/` · api: `/pairings` | P11: `test_last_active.py`; P13: `KinSyncApiClientTest`, `PairingScreensTest`; phones open | 🟡 |
-| FR-9.3 | "Check now" | 3 (P11, P13) | and · api: `internal/last_active.py`, `push.py` | P11: `test_last_active.py`, `test_push.py`; P13: `PairingViewModelsTest`; real push open | 🟡 |
-| FR-9.4 | Elder switches sharing off | 3 (P11, P13) | and: `lastactive/` · api: `internal/last_active.py` | P11: `test_last_active.py`; P13: `LastActiveSenderTest`, `SharedPreferencesSharingStoreTest`; phones open | 🟡 |
-| FR-9.5 | Elder sees who asked | 3 (P11, P13) | and: `ui/pairing/` · api: `/pairings` | P11: `test_last_active.py`; P13: `PairingScreensTest`; phones open | 🟡 |
-| FR-9.6 | No effect on deadline, nudge or alert | 3 (P11, P13) | and · api | P11: `test_report_never_touches_the_alerts`; P13: `LastActiveSenderTest` (30 hours of updates); phones open | 🟡 |
+| FR-9.1 | Hourly last active time | 3 (P11, P13) | and: `lastactive/` · api: `internal/last_active.py` | P11: `test_last_active.py`; P13: `LastPhoneUseTest`, `LastActiveSenderTest`; on both phones 2027-01-01; real delay over a night open | 🟡 |
+| FR-9.2 | Caregiver sees last active time | 3 (P11, P13) | and: `ui/pairing/` · api: `/pairings` | P11: `test_last_active.py`; P13: `KinSyncApiClientTest`, `PairingScreensTest`; both phones 2027-01-01 ([phase-3](../plan/phase-3.md) §7i) | ✅ |
+| FR-9.3 | "Check now" | 3 (P11, P13) | and · api: `internal/last_active.py`, `push.py` | P11: `test_last_active.py`, `test_push.py`; P13: `PairingViewModelsTest`; real push on both phones 2027-01-01; phone at rest or closed for hours open | 🟡 |
+| FR-9.4 | Elder switches sharing off | 3 (P11, P13) | and: `lastactive/` · api: `internal/last_active.py` | P11: `test_last_active.py`; P13: `LastActiveSenderTest`, `SharedPreferencesSharingStoreTest`; both phones 2027-01-01 ([phase-3](../plan/phase-3.md) §7i) | ✅ |
+| FR-9.5 | Elder sees who asked | 3 (P11, P13) | and: `ui/pairing/` · api: `/pairings` | P11: `test_last_active.py`; P13: `PairingScreensTest`; both phones 2027-01-01 ([phase-3](../plan/phase-3.md) §7i) | ✅ |
+| FR-9.6 | No effect on deadline, nudge or alert | 3 (P11, P13) | and · api | P11: `test_report_never_touches_the_alerts`; P13: `LastActiveSenderTest` (30 hours of updates); deadline unchanged on the phones 2027-01-01; real alert with updates arriving open | 🟡 |
 | FR-9.7 | Only the newest time kept | 3 (P11) | api: `LAST_ACTIVE` | P11: `test_only_the_newest_time_is_kept`; deployed 2027-01-01 | ✅ |
 
 ## Non-functional requirements

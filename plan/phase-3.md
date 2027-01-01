@@ -90,23 +90,24 @@ one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the te
 
 **Next step: both phones (P14).** P10 to P13 are built, reviewed and pushed; the code to install is android
 `f90645e` (normal build, version `0.3.0-phase3`). The VM runs api `de51084` since 2027-01-01 and needs no
-change. The elder's phone (the demo phone) still runs android `78bdd3a` with consent version 4, the caregiver's
-phone `0057dce`. The battery result in §7h is valid only for the app without the last active time.
+change. Both phones run android `f90645e` since 2027-01-01, and the elder's phone (the demo phone) has agreed to
+consent version 5. The next item is the battery measurement. The battery result in §7h is valid only for the app without the last active time.
 
 **P14, in this order:**
 
-- [ ] Back up the database of the elder's phone and verify the copy; keep the installed APK of both phones
-- [ ] Install on both phones with `adb -s <serial> install -r` (never uninstall, never clear the data)
-- [ ] Elder's phone: open KinSync and agree to the new text **at once**. KinSync pauses until then, and the
+- [x] Back up the database of the elder's phone and verify the copy; keep the installed APK of both phones
+- [x] Install on both phones with `adb -s <serial> install -r` (never uninstall, never clear the data)
+- [x] Elder's phone: open KinSync and agree to the new text **at once**. KinSync pauses until then, and the
       deadline that the server holds goes on
-- [ ] Elder's phone: days, usual day, deadline and the connected family are still there; "My family" opens first
-- [ ] Caregiver's phone: the elder's card shows the last active time; "Check now" answers through a **real**
+- [x] Elder's phone: days, usual day, deadline and the connected family are still there; "My family" opens first
+- [x] Caregiver's phone: the elder's card shows the last active time; "Check now" answers through a **real**
       silent push (only imitated on the emulators so far)
 - [ ] "Check now" after KinSync on the elder's phone has been closed for hours, and in the morning after a night
       at rest; note how late the hourly updates come
-- [ ] Elder's phone offline, then switched off: "did not answer" after about 30 seconds, last known time stays
-- [ ] Sharing switched off, also while offline: the time disappears for the caregiver, the deadline stays
-- [ ] "Priya checked …" line on the elder's phone; a second check within 5 minutes is refused with the waiting time
+- [x] Elder's phone offline: "did not answer" after about 30 seconds, last known time stays
+- [ ] The same with the elder's phone switched off (after the battery measurement, which it would spoil)
+- [x] Sharing switched off while offline: the time disappears for the caregiver, the deadline stays
+- [x] "Priya checked …" line on the elder's phone; a second check within 5 minutes is refused with the waiting time
 - [ ] New 24-hour battery measurement with this version, method as in §7h (phone unplugged, target below 5 %)
 - [ ] Record the results in §7i and §7j, the traceability matrix (FR-9, NFR-3) and the phone versions above
 
@@ -530,7 +531,7 @@ The goal is less than 5 % a day (NFR-3).
 - Deployed on 2027-01-01 with migration `0003`. Checked from outside: `/health` and `/health/db` answer `ok`, all
   15 endpoints are there, and the new ones answer `401` without a token.
 
-**App part (P13)**, built 2027-01-01, not yet on the phones.
+**App part (P13)**, built 2027-01-01, on both phones since the same day.
 
 - The elder's phone sends the last active time about every hour and answers "Check now" by itself. "My family"
   has the switch and shows, for example, "Priya checked today at 14:10".
@@ -551,12 +552,24 @@ The goal is less than 5 % a day (NFR-3).
   same weakness, which could have caused a false alert; each alarm now starts it again.
   - Tried on both emulators with an update from the version on the elder's phone (`78bdd3a`): the old periodic
     jobs are gone, the nightly job ran by itself after 03:30, and the app-usage job ran again by itself.
-- **Not tested yet:** a real silent push through Google (the emulator test imitated its arrival), and how long
-  Android delays the hourly update on the real phones. Both belong to P14.
+
+**On the real phones (P14)**, 2027-01-01, both updated in place to `f90645e`:
+
+- No recorded row was lost, the usual day and the deadline are the same as before, and the family is still
+  connected. The two old periodic jobs are cancelled and the three new alarms are set. No crash on either phone.
+- "Check now" through a real silent push from Google: the new time was on the caregiver's phone after about 4
+  seconds, with KinSync in the background on the elder's phone.
+- A second check 45 seconds later was refused with the waiting time. The elder's phone showed who had checked.
+- Elder's phone offline: "did not answer" after about 32 seconds (read from the screen every few seconds), and the
+  last known time stayed.
+- Sharing switched off while offline: once the phone was online again, the caregiver read "No last active time is
+  shared". The deadline stayed. Switched on again, the time came back.
+- **Still open:** a check after KinSync has been closed for hours and after a night at rest, the real delay of
+  the hourly update, the elder's phone switched off, and the battery measurement.
 
 ## 7j. New home screens (deliverable 18)
 
-**P12**, built 2027-01-01, not yet on the phones.
+**P12**, built 2027-01-01, on both phones since the same day.
 
 - The elder's app opens on "My family". From there, buttons lead to "Your day so far", "My day, hour by hour",
   "Vacation mode" and "See everything KinSync recorded". "Your day so far" no longer has these buttons.
