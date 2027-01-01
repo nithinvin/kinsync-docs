@@ -1,6 +1,6 @@
 # KinSync — Acceptance Criteria (key flows)
 
-**Version:** 0.1 (content as presented at Review 2; reorganized 2026-10-04)
+**Version:** 0.2 (AC-9 added 2027-01-01; 0.1 was presented at Review 2)
 **Requirements:** [requirements.md](requirements.md)
 
 Written as Given/When/Then so each one maps to a test (see [traceability.md](traceability.md)).
@@ -48,7 +48,7 @@ Written as Given/When/Then so each one maps to a test (see [traceability.md](tra
 - *Given* the baseline is not ready, *when* the elder uses the phone, *then* no heartbeat shall be
   sent and the app shall say that protection has not started.
 - *Given* a heartbeat is sent, *when* its content is inspected, *then* it shall contain only a
-  sequence number and the next deadline.
+  sequence number and the next deadline. The last active time is a separate message (AC-9).
 
 ## AC-8 One alert per missed deadline (FR-4.5, FR-4.6)
 - *Given* an alert exists for a missed deadline, *when* the scheduler runs again or the service
@@ -57,3 +57,24 @@ Written as Given/When/Then so each one maps to a test (see [traceability.md](tra
   show that activity has resumed, until a caregiver resolves it.
 - *Given* a caregiver who is not linked to the elder, *when* they request the alert, *then* the
   backend shall answer as if it did not exist.
+
+## AC-9 Last active time (FR-9)
+- *Given* the elder's phone is on, connected and not used, *when* hourly updates arrive, *then* the last
+  active time shall stay the same, the deadline shall not move, and an alert shall still be created when
+  the deadline passes.
+- *Given* an open alert, *when* an hourly update or the answer to a check arrives, *then* the alert shall
+  not change.
+- *Given* only movement, charging or a screen that lights up by itself, *when* the next update is sent,
+  *then* the last active time shall not change.
+- *Given* the elder's phone is connected, *when* a linked caregiver taps "Check now", *then* the caregiver
+  app shall show the new time without any action by the elder.
+- *Given* the elder's phone is off or offline, *when* a caregiver taps "Check now", *then* the caregiver app
+  shall say after at most 30 seconds that the phone did not answer, and keep the last known time.
+- *Given* a check was made for an elder less than 5 minutes ago, *when* any caregiver asks again, *then* no
+  new request shall be sent to the elder's phone.
+- *Given* the elder switches sharing off, *when* the backend has confirmed it, *then* the stored time shall
+  be deleted, caregivers shall see that no time is shared, and alerts shall keep working.
+- *Given* the elder has not agreed to the current consent text, *when* an update is due or a check arrives,
+  *then* the phone shall send nothing.
+- *Given* a caregiver who is not linked to the elder, *when* they ask for a check, *then* the backend shall
+  answer as if the elder did not exist.

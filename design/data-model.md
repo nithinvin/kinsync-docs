@@ -1,12 +1,13 @@
 # KinSync — Data Model
 
-**Version:** 0.2 (Phase-3 schema specified 2026-12-25; retry time added 2026-12-29)
+**Version:** 0.3 (Phase-3 schema specified 2026-12-25; retry time added 2026-12-29; last active time specified 2027-01-01)
 
 ## 1. Backend (PostgreSQL) — target schema
 
 Created by the first Alembic migration in kinsync-api (`migrations/versions/0001_phase_3_schema.py`,
 run on the VM on 2026-12-27). Migration `0002_push_retry_time.py` adds
-`alert_deliveries.next_attempt_at` (P7).
+`alert_deliveries.next_attempt_at` (P7). A third migration will add `last_active` and
+`pairings.last_checked_at` (P11, not built yet).
 
 ```mermaid
 erDiagram
@@ -14,6 +15,7 @@ erDiagram
     PROFILES ||--o| PAIRING_CODES : "elder shows"
     PROFILES ||--o{ PAIRINGS : "elder or caregiver in"
     PROFILES ||--o| CHECK_INS : "elder has latest"
+    PROFILES ||--o| LAST_ACTIVE : "elder shares"
     PROFILES ||--o{ ALERTS : "elder has"
     ALERTS ||--o{ ALERT_DELIVERIES : "is pushed as"
     PROFILES ||--o{ ALERT_DELIVERIES : "caregiver gets"
@@ -41,12 +43,18 @@ erDiagram
         uuid elder_id FK
         uuid caregiver_id FK
         datetime paired_at
+        datetime last_checked_at
     }
     CHECK_INS {
         uuid elder_id PK
         bigint sequence
         datetime next_deadline_at
         datetime received_at
+    }
+    LAST_ACTIVE {
+        uuid elder_id PK
+        datetime last_active_at
+        datetime reported_at
     }
     ALERTS {
         uuid id PK
@@ -75,6 +83,8 @@ erDiagram
 | No duplicate pairing | Unique (`elder_id`, `caregiver_id`) |
 | At most three caregivers | Checked while the elder's profile row is locked |
 | One alert per missed deadline | Unique (`elder_id`, `missed_deadline_at`) |
+| Only the newest last active time | `elder_id` is the key of `last_active`. No row means that nothing is shared |
+| At most one check per elder in 5 minutes | Newest `last_checked_at` of the elder's pairings, read while the elder's profile row is locked |
 | Scheduler queries stay fast | Indexes on `check_ins.next_deadline_at` and `alert_deliveries.next_attempt_at` |
 | A push is tried at most 10 times | `attempts` is counted before each try; `next_attempt_at` is empty once the push was sent or given up |
 | Withdrawing removes everything | Foreign keys to `profiles` use `ON DELETE CASCADE`; `alerts.resolved_by` uses `SET NULL` |
@@ -88,7 +98,9 @@ erDiagram
 - `ALERT_DELIVERIES` is new, so a failed push is tried again.
 
 Note the deliberate omission of any raw-activity table on the backend — this is the
-schema-level enforcement of the privacy principle (NFR-1, FR-7.2).
+schema-level enforcement of the privacy principle (NFR-1, FR-7.2). `LAST_ACTIVE` holds one time per elder
+and no history; the nightly backups keep older copies for 14 days
+([ADR-0008](decisions/0008-share-last-active-time.md)).
 
 ## 2. Android (Room, on-device only)
 
@@ -110,4 +122,5 @@ Planned for Phase-3 (Nice, moved from Phase-2 on 2026-10-09):
 call events (times/counts only) — all on-device only; app names never leave the phone (NFR-1).
 Exact entities are recorded here when implemented.
 
-The device token is kept in encrypted storage, not in Room.
+The device token is kept in encrypted storage, not in Room. The switch for sharing the last active time (P13)
+is kept in the app's preferences. The time itself is worked out from the unlock events and needs no new table.

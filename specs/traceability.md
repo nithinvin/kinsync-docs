@@ -1,6 +1,6 @@
 # KinSync — Requirements Traceability Matrix
 
-**Last updated:** 2026-12-30 (battery measured over 24 h; P5 heartbeat and withdrawal live; P6 nudge built; P7 live, first real push received; P8 vacation mode built; charging events on the demo phone)
+**Last updated:** 2027-01-01 (FR-9 last active time added; battery measured over 24 h; P5 heartbeat and withdrawal live; P6 nudge built; P7 live, first real push received; P8 vacation mode built; charging events on the demo phone)
 
 Maps every requirement → planned phase → implementing module → evidence (tests / commits) →
 status. Update this file whenever a phase's work lands (see [../CLAUDE.md](../CLAUDE.md)).
@@ -44,17 +44,24 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 | FR-6.2 | Aggregated trend | 4 | and: Caregiver Dashboard | — | ⏳ |
 | FR-6.3 | Acknowledge / resolve | 3–4 | and: `ui/alerts/` · api: `/alerts/{id}/acknowledge` | P7: `test_alerts.py`, `AlertsViewModelTest`, `AlertsContentTest`; caregiver's phone 2026-12-29 | ✅ |
 | FR-7.1 | Explicit onboarding consent | 1 → 4 | and: `consent/`, onboarding UI | and `64e3b66`; Phase-2 M1: versioned consent listing every signal, re-asked after upgrade (`ConsentStateTest`, `KinSyncDestinationsTest`, `SharedPreferencesConsentManagerTest`, `ConsentScreenTest`), and `137a3fd`; P4 and `7a67fde`: version 3 also names what is sent | ✅ (agreed again on the demo phone 2026-12-28) |
-| FR-7.2 | Only derived signals leave device | 3 | and: Heartbeat Sync Client · api schema | No raw-activity table ([data-model](../design/data-model.md)); P5: `test_check_ins.py`, `CheckInDeadlineTest`, `HeartbeatSenderTest`; live 2026-12-28 (and `613584e`, api `f64dbc5`) | ✅ |
+| FR-7.2 | Only derived signals leave device | 3 | and: Heartbeat Sync Client · api schema | No raw-activity table ([data-model](../design/data-model.md)); P5: `test_check_ins.py`, `CheckInDeadlineTest`, `HeartbeatSenderTest`; live 2026-12-28 (and `613584e`, api `f64dbc5`); last active time added to the requirement 2027-01-01, not built | 🟡 |
 | FR-7.3 | Revoke consent stops & unpairs | 1 → 3 | and: `consent/` · api | and `64e3b66` ("Stop monitoring" stops collection); P5: `test_elder_withdraws_everything`, `PairingRepositoryTest`; live 2026-12-28 (and `613584e`, api `f64dbc5`), withdrawal tried on emulators only | 🟡 |
 | FR-8.1–8.4 | Care helper role and daily checklist | 4 | and: UI · api | — | ⏳ |
+| FR-9.1 | Hourly last active time | 3 (P11, P13) | and · api | [ADR-0008](../design/decisions/0008-share-last-active-time.md) | ⏳ |
+| FR-9.2 | Caregiver sees last active time | 3 (P11, P13) | and · api | — | ⏳ |
+| FR-9.3 | "Check now" | 3 (P11, P13) | and · api | — | ⏳ |
+| FR-9.4 | Elder switches sharing off | 3 (P11, P13) | and · api | — | ⏳ |
+| FR-9.5 | Elder sees who asked | 3 (P11, P13) | and · api | — | ⏳ |
+| FR-9.6 | No effect on deadline, nudge or alert | 3 (P11, P13) | and · api | — | ⏳ |
+| FR-9.7 | Only the newest time kept | 3 (P11) | api | — | ⏳ |
 
 ## Non-functional requirements
 
 | ID | Phase | Evidence | Status |
 |---|---|---|---|
-| NFR-1 Privacy | all | Phase-1: only `GET /health` leaves device (`HealthApiClient`); Phase-2: every new signal (app use, movement, activity) stays in the on-device Room database, nothing new is sent | 🟡 |
+| NFR-1 Privacy | all | Phase-1: only `GET /health` leaves device (`HealthApiClient`); Phase-2: every new signal (app use, movement, activity) stays in the on-device Room database, nothing new is sent; Phase-3: heartbeat with the next deadline (FR-7.2). Wording changed 2027-01-01 for FR-9 | 🟡 |
 | NFR-2 Reliability | 1 → 3 | Foreground service + boot receiver (and `64e3b66`); WorkManager collection + restart after app update (and `9e67926`); restart after an update and after a reboot works on Xiaomi once "Autostart" is allowed (2026-12-28), restart after Android closes the app unproven; scheduler pending | 🟡 |
-| NFR-3 Battery | 2 → 4 | 24 h on the demo phone, 2026-12-30: 0.11 % of all processor time, Android estimates 0.12 % of the battery ([phase-3](../plan/phase-3.md) §7h); one phone and one day, repeat with pilot users in Phase-4 | 🟡 |
+| NFR-3 Battery | 2 → 4 | 24 h on the demo phone, 2026-12-30: 0.11 % of all processor time, Android estimates 0.12 % of the battery ([phase-3](../plan/phase-3.md) §7h); one phone and one day; repeat with the last active time built in (P14) and with pilot users in Phase-4 | 🟡 |
 | NFR-4 Security | 1 → | TLS via Caddy, ufw, key-only SSH, fail2ban, unattended-upgrades (VM); HTTPS-only base URL (`BackendConfigTest`); device tokens and rate limits: api `8548b3d`, live since 2026-12-27; token encrypted on the phone (P4, and `7a67fde`, `EncryptedSessionStoreTest`) | 🟡 |
 | NFR-5 Compatibility | 1 | `minSdk 26` ([ADR-0003](../design/decisions/0003-android-min-sdk-26.md)) | ✅ |
 | NFR-6 Usability | 1 → 4 | Large-text M3 theme (and `64e3b66`) | 🟡 |

@@ -1,7 +1,7 @@
 # Phase-3 — Baseline, Escalation & Vacation Mode (Review IV)
 
 **Review:** Review IV, guide, 25–29 Jan 2027 (15 marks)
-**Status:** 🟡 P0 to P8 built, live on the VM and both phones; P9 (review preparation) in progress. Open checks are listed in §4
+**Status:** 🟡 P0 to P8 built, live on the VM and both phones; P10 to P14 (new home screens, last active time) added 2027-01-01, then P9 (run-through and tag). Open checks are listed in §4
 **Owners:** backend — Nithin · Android app — Sri Hasini
 **Demoed commits:** _(fill in at the review)_
 
@@ -38,6 +38,9 @@ next-stage readiness (2) · individual contribution (2). See
 | 15 | Nice | Battery measurement over 24 h (Phase-2 N4) | android, docs | NFR-3 | ✅ 24 h on the demo phone, 2026-12-30: far below the 5 % goal (§7h) |
 | 16 | Nice | Charging events (Phase-2 N1) | android | FR-2.8 | ✅ `78bdd3a`, on the demo phone since 2026-12-29 (§7h) |
 | 17 | Nice | Call activity (Phase-2 N2) | android | FR-2.8 | ⏳ |
+| 18 | Must | **Home screens**: app name and heart on both phones, "My family" opens first for the elder, clearer texts (added 2027-01-01) | android | NFR-6 | ⏳ |
+| 19 | Must | **Last active time**, sent about every hour and shown to the family; the elder can switch it off (added 2027-01-01) | docs, api, android | FR-9 except FR-9.3, FR-9.5 | 📝 documents written |
+| 20 | Must | **"Check now"**: a caregiver asks, the elder's phone answers by itself; the elder sees who asked (added 2027-01-01) | docs, api, android | FR-9.3, FR-9.5 | 📝 documents written |
 
 **Must** = needed for the Review IV demo. **Nice** = only after every Must step works; whatever is
 not reached moves to Phase-4. Phase-2 N5 (API draft) is now deliverable 1.
@@ -49,6 +52,7 @@ not reached moves to Phase-4. Phase-2 N5 (API draft) is now deliverable 1.
 | Care helper role: daily medicine / water / meals checklist (FR-8, Review III observation 2) | Phase-4; present the idea at Review IV |
 | Neck strain and eye strain (Review III observation 1) | Not planned; discuss with the guide at Review IV, then decide |
 | Full caregiver dashboard: status and trend (FR-6.1, FR-6.2) | Phase-4 |
+| Automatic alert for an unusually long silence during the day; history or charts of active times | Phase-4 topic for the guide; no history is planned |
 | Elder views and revokes single caregivers (FR-1.5) | Phase-4; withdrawing consent removes all of them in Phase-3 |
 | General pause of collection (FR-2.6) | Phase-4 |
 | SMS fallback (FR-5.3) | Later |
@@ -71,16 +75,23 @@ Target dates were accepted on 2026-12-25. They leave 24 Jan free before the revi
 | P6 | 6 | Android: deviation check, nudge notification, grace period | Shortened test window: nudge appears; a tap sends a heartbeat | 15 Jan | 🟡 built 2026-12-28; passes on emulators, installed on the demo phone the same day (§7e); first real question open | android `127872b` |
 | P7 | 8, 9 | API scheduler, FCM, `/alerts`; Android caregiver push and alert list | Elder phone switched off → caregiver phone gets exactly one alert → resolved | 19 Jan | 🟡 built, deployed and installed 2026-12-29; real push received (§7f); test with the elder's phone switched off open | api `ae8bd0e`, android `0057dce` |
 | P8 | 10 | Android vacation mode: dates, relaxed deadline, baseline exclusion, automatic end | A late first unlock raises no alert during vacation; 24 h of silence still does | 21 Jan | 🟡 built 2026-12-29; passes on emulators (§7g); on the demo phone since the same day, first real vacation open | android `640d8a4` |
-| P9 | 13 | Full run-through, demo script, feature map for Review IV, trackers, tag `review-4` in both code repos | End-to-end test recorded with times | 23 Jan | 🟡 material ready 2026-12-29; run-through and tag open | — |
+| P9 | 13 | Full run-through, demo script, feature map for Review IV, trackers, tag `review-4` in both code repos | End-to-end test recorded with times | 19 Jan (was 23 Jan), after P14 | 🟡 material ready 2026-12-29, to be updated for P10 to P14; run-through and tag open | — |
+| P10 | 19, 20 | Requirements FR-9, ADR-0008, API contract, data model, flows, privacy | Team reviews the documents | 3 Jan | 🟡 written 2027-01-01, review open | — |
+| P11 | 19, 20 | API: `last_active` table, `PUT` and `DELETE /last-active`, check with silent push, new fields in `/pairings` | Tests, also against PostgreSQL; the apps on the phones keep working after the deploy | 6 Jan | ⏳ | — |
+| P12 | 18 | Android: header with app name and heart, "My family" first with the question on top, new texts on both phones | Screen tests; both phones | 12 Jan | ⏳ | — |
+| P13 | 19, 20 | Android: hourly update, answer to a check, switch, "checked at", caregiver cards with "Check now", consent version 5 | Tests, including one that an hourly update never delays an alert; update from the installed version keeps all data | 12 Jan | ⏳ | — |
+| P14 | 15, 18–20 | Both phones: app closed for hours, offline, off, sharing off; new 24 h battery measurement | Checks in AC-9; battery below 5 % | 15 Jan | ⏳ | — |
 
 **If time runs short:** drop the Nice items first, then reduce P7's caregiver view to the push and
-one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the tests.
+one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the tests. Within P11 to P13,
+"Check now" moves to Phase-4 first; the hourly update stays.
 
-### Where to resume (state on 2026-12-30)
+### Where to resume (state on 2027-01-01)
 
-**Next step: the full run-through on both phones.** The battery measurement is done (§7h). The scope for
-Review IV was agreed on 2026-12-29: P0 to P8, charging events, battery measurement and P9. The VM runs api
-`ae8bd0e` and needs no change. The elder's phone (the demo phone) runs android `78bdd3a`; the caregiver's
+**Next step: review the documents of P10, then build the server part (P11).** On 2027-01-01 the team added new
+home screens and the last active time (P10 to P14) to the scope agreed on 2026-12-29. The full run-through
+waits until they are on both phones. The battery result in §7h is valid for the app without them. The VM runs api
+`ae8bd0e` until P11. The elder's phone (the demo phone) runs android `78bdd3a`; the caregiver's
 phone runs `0057dce` and needs no update for P8 or charging, because both change only the elder's side.
 
 **P9, review preparation:**
@@ -120,11 +131,14 @@ refuses with `INSTALL_FAILED_USER_RESTRICTED`. Verify the database backup before
 
 ## 5. Design notes
 
-Exact rules and numbers: [ADR-0007](../design/decisions/0007-phone-computed-check-in-deadline.md).
+Exact rules and numbers: [ADR-0007](../design/decisions/0007-phone-computed-check-in-deadline.md); for the last
+active time [ADR-0008](../design/decisions/0008-share-last-active-time.md).
 
 - **A heartbeat means a person was active, not that the phone is on.** It is sent after an unlock
   or a tap on the nudge. A background job must never send one by itself, otherwise a charging phone
   would hide an emergency.
+- **The last active time is a separate message** (P11 to P13). It is sent every hour by a background job, so
+  it must never move the deadline, answer the question or change an alert.
 - **The phone sends the next deadline.** Each heartbeat carries the time by which the next sign of
   activity is expected, in UTC. The backend only checks whether that time has passed without a newer
   heartbeat. This works when the phone is off, and it avoids time-zone rules on the server.
@@ -494,6 +508,7 @@ The goal is less than 5 % a day (NFR-3).
 - [x] Each Review III observation has a recorded response in [review-3.md](../idp/reviews/review-3.md)
 - [x] API contract agrees with the live OpenAPI schema (12 endpoints, 2026-12-29)
 - [ ] [traceability.md](../specs/traceability.md) and [roadmap.md](roadmap.md) updated with SHAs
+- [ ] Last active time meets AC-9 on both real phones, and the battery is measured again with it
 - [ ] Both code repos tagged `review-4` at the demoed commits
 
 ## 10. Deviations from plan
@@ -503,6 +518,7 @@ The goal is less than 5 % a day (NFR-3).
 | Days with gaps handled before P5 | Left out of the baseline already in P3 | The demo phone's app usage shows such days reliably |
 | Token in `EncryptedSharedPreferences` or the Android Keystore | Android Keystore directly | Google has deprecated `EncryptedSharedPreferences` |
 | `GET /pairings` not assigned to a step | Built in P2 | The pairing screens in P4 need it |
+| No activity time leaves the phone; the family hears only from alerts | The last active time is shared about hourly and on request (FR-9, ADR-0008) | Team decision 2027-01-01: families want to see that all is well, not only that something is wrong |
 | Travel mode in Phase-4 as part of pausing collection (FR-2.6) | Vacation mode in Phase-3 as its own requirement (FR-4.7); collection continues | Review III observation 3; it belongs with the baseline and the missed-heartbeat check |
 
 ## 11. Commit log
@@ -535,6 +551,7 @@ The goal is less than 5 % a day (NFR-3).
 | `3e9e891` | 2026-12-29 | Charging events and battery method recorded |
 | `58bfb6e` | 2026-12-29 | Charging events on the demo phone |
 | `9d80998` | 2026-12-29 | P9: demo script, feature map, topics for the guide |
+| `9504bd7` | 2026-12-30 | 24-hour battery measurement recorded |
 
 ### kinsync-api
 | SHA | Date | Summary |

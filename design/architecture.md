@@ -1,6 +1,6 @@
 # KinSync — System Architecture
 
-**Version:** 0.1 (content as presented at Review 2; reorganized 2026-10-04)
+**Version:** 0.2 (last active time added 2027-01-01; 0.1 was presented at Review 2)
 **Requirements:** [../specs/requirements.md](../specs/requirements.md)
 · **Related:** [tech-stack.md](tech-stack.md) · [data-model.md](data-model.md) ·
 [api-contract.md](api-contract.md) · [flows.md](flows.md) · [security-privacy.md](security-privacy.md)
@@ -11,8 +11,9 @@
 ## 1. Guiding Principles
 
 1. **Privacy by construction, not by policy.** Raw activity data (unlock times, app names,
-   motion) never leaves the elder's device. Only derived, minimal signals (a heartbeat and an
-   expected check-in window) are transmitted.
+   motion) never leaves the elder's device. Only derived, minimal signals are transmitted: a
+   heartbeat with the next check-in deadline and, unless the elder switches it off, one last active
+   time ([ADR-0008](decisions/0008-share-last-active-time.md)).
 2. **Dead-man's switch, not self-reporting.** The backend — not the elder's phone — owns the
    decision of when to escalate, because the phone itself may be the thing that's failed (dead
    battery, no signal, an unresponsive user).
@@ -50,9 +51,12 @@ flowchart LR
     end
 
     DD -- "heartbeat + next deadline" --> API
+    EC -- "last active time (hourly, on request)" --> API
     SCH -- "escalation trigger" --> FCM
     FCM -- "push notification" --> FUI
-    FUI -- "fetch alert detail" --> API
+    API -- "check requested by family" --> FCM
+    FCM -- "silent push" --> EC
+    FUI -- "alerts, last active time, check now" --> API
 ```
 
 **Why this shape:** the elder's phone does all the "understanding" of what's normal for that
@@ -60,8 +64,9 @@ person (privacy-sensitive work stays local). The backend only ever sees a thin, 
 but is still able to independently decide "this elder has gone quiet" because it tracks
 the next *expected* sign of activity, not raw behavior
 ([ADR-0007](decisions/0007-phone-computed-check-in-deadline.md)). FCM is used purely as Google's mechanism for waking a
-sleeping Android device. The push itself carries only the elder's display name, the alert type and
-the time, and it passes through Google's servers.
+sleeping Android device. The alert push carries only the elder's display name, the alert type and
+the time, and it passes through Google's servers. The silent push that asks for the last active time carries
+no personal data. The last active time never influences the scheduler.
 
 ## 3. Repositories
 
@@ -90,6 +95,7 @@ Each module is tagged with the phase it's first introduced in (see
 | **Baseline Engine** | Rolling statistics over the local event log | Phase 3 |
 | **Deviation Detector** | Alarm at the end of the usual window; asks the elder, and again after the grace period | Phase 3 |
 | **Heartbeat Sync Client** | Sends heartbeat + next check-in deadline to backend | Phase 3 |
+| **Last Active Client** | Works out when the phone was last used, sends it about every hour and answers checks; switch for the elder | Phase 3 (P13) |
 | **Pairing UI** | Generate/redeem pairing codes | Phase 3 |
 | **Activity Views** | "My day" timeline + daily summary of collected signals (on-device only) | Phase 2 |
 | **Caregiver Dashboard UI** | Status view, activity trend, acknowledge/resolve alerts | Phase 4 |
@@ -105,6 +111,7 @@ Current package layout: see kinsync-android
 | **Data Layer** | SQLAlchemy models + Alembic migrations against PostgreSQL | Phase 1 (connectivity only) → Phase 3 (real schema) |
 | **Auth** | Device-bound bearer token issuance/validation | Phase 3 |
 | **Pairing Service** | Pairing-code generation/redemption logic | Phase 3 |
+| **Last Active Service** | Keeps the newest last active time, accepts checks and sends the silent push | Phase 3 (P11) |
 | **Scheduler (dead-man's switch)** | Periodic job finding check-in deadlines that have passed | Phase 3 |
 | **Notification Service** | FCM Admin SDK wrapper, sends escalation pushes | Phase 3 |
 | **Ops/Deployment** | systemd units, Caddy config, firewall, backups | Phase 1 (minimal) → hardened through later phases |

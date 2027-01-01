@@ -1,7 +1,7 @@
 # KinSync — Overview: Problem, Objectives, Goals & Scope
 
 **Project:** KinSync — Passive Daily Pattern Monitor for Elderly Living Alone
-**Version:** 0.1 (content as presented at Review 2; reorganized 2026-10-04)
+**Version:** 0.2 (last active time added 2027-01-01; 0.1 was presented at Review 2)
 **Read next:** [requirements.md](requirements.md) → [acceptance-criteria.md](acceptance-criteria.md)
 
 This folder holds **what** KinSync must do and **why**. **How** it is built lives in
@@ -22,8 +22,9 @@ meant to provide).
 KinSync passively learns an individual's normal daily digital-activity signature — phone-unlock
 times, typical app-usage windows, and coarse movement state — over an initial baseline period,
 then flags deviations from that pattern (e.g., no activity by the person's usual check-in time) to
-designated family contacts. Only derived signals ever leave the device; raw activity logs,
-content, and continuous location are never transmitted.
+designated family contacts. The family can also see when the person last used the phone, unless
+the person switches that off. Only these derived signals ever leave the device; raw activity logs,
+content, and location are never transmitted.
 
 ## 3. Objectives
 
@@ -45,7 +46,8 @@ content, and continuous location are never transmitted.
 - **G1:** Reduce time-to-notice for a possible medical emergency or fall, without requiring the
   elder to actively "check in."
 - **G2:** Preserve the elder's dignity and privacy — no raw location, content, or continuous
-  surveillance leaves the device.
+  surveillance leaves the device. The one shared activity time (FR-9) can be switched off, and the
+  elder sees who asked for it.
 - **G3:** Give family/caregivers timely, low-noise alerts they can trust (low false-positive rate).
 - **G4:** Remain robust even if the elder's phone is offline, powered off, or unresponsive — the
   scenario the app most needs to catch.
@@ -80,6 +82,9 @@ content, and continuous location are never transmitted.
   for a change in routine I already know about.
 - As a **caregiver**, I want to be notified quickly if my parent's normal routine is disrupted, so
   I can check on them without having to call every day.
+- As a **caregiver**, I want to see when my parent was last active, so a quiet day doesn't worry me.
+- As an **elder**, I want to decide whether my family sees when I was last active, and to know who
+  looked, so it doesn't feel like being watched.
 - As a **caregiver**, I want alerts to be rare and meaningful, so I don't start ignoring them.
 
 ## 8. Out of Scope for v1
@@ -96,7 +101,8 @@ content, and continuous location are never transmitted.
 | Term | Meaning |
 |---|---|
 | **Baseline** | A statistical model of an elder's typical daily activity pattern, computed on-device. |
-| **Heartbeat** | A minimal, periodic signal sent from the elder's device to the backend, confirming activity is within the expected pattern. |
+| **Heartbeat** | A minimal signal sent from the elder's device to the backend after real activity. It carries the time by which the next activity is expected. |
+| **Last active time** | When the elder last used the phone. Sent about once an hour and on request; it has no effect on alerts (FR-9). |
 | **Deviation** | A detected departure from the elder's baseline pattern (e.g., no unlock by the usual time). |
 | **Escalation** | The process of notifying caregivers after a deviation has gone unacknowledged past the grace period. |
 | **Pairing code** | A short-lived code used to link a caregiver's app to an elder's profile. |

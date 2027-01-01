@@ -1,6 +1,6 @@
 # ADR-0007: The phone sends its next check-in deadline
 
-- **Status:** Accepted
+- **Status:** Accepted; extended by [ADR-0008](0008-share-last-active-time.md) (2027-01-01), which shares the last active time in a separate message. All rules below still apply
 - **Date:** 2026-12-25
 - **Deciders:** KinSync team
 
