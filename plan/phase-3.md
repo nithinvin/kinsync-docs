@@ -38,9 +38,9 @@ next-stage readiness (2) · individual contribution (2). See
 | 15 | Nice | Battery measurement over 24 h (Phase-2 N4) | android, docs | NFR-3 | ✅ 24 h on the demo phone, 2026-12-30: far below the 5 % goal (§7h) |
 | 16 | Nice | Charging events (Phase-2 N1) | android | FR-2.8 | ✅ `78bdd3a`, on the demo phone since 2026-12-29 (§7h) |
 | 17 | Nice | Call activity (Phase-2 N2) | android | FR-2.8 | ⏳ |
-| 18 | Must | **Home screens**: app name and heart on both phones, "My family" opens first for the elder, clearer texts (added 2027-01-01) | android | NFR-6 | ⏳ |
-| 19 | Must | **Last active time**, sent about every hour and shown to the family; the elder can switch it off (added 2027-01-01) | docs, api, android | FR-9 except FR-9.3, FR-9.5 | 📝 documents written |
-| 20 | Must | **"Check now"**: a caregiver asks, the elder's phone answers by itself; the elder sees who asked (added 2027-01-01) | docs, api, android | FR-9.3, FR-9.5 | 📝 documents written |
+| 18 | Must | **Home screens**: app name and heart on both phones, "My family" opens first for the elder, clearer texts (added 2027-01-01) | android | NFR-6 | ✅ `2d7f599`, on both phones 2027-01-01 (§7j) |
+| 19 | Must | **Last active time**, sent about every hour and shown to the family; the elder can switch it off (added 2027-01-01) | docs, api, android | FR-9 except FR-9.3, FR-9.5 | 🟡 api `de51084`, android `501a7aa`, `f90645e`; on both phones 2027-01-01, delay over a night open (§7i) |
+| 20 | Must | **"Check now"**: a caregiver asks, the elder's phone answers by itself; the elder sees who asked (added 2027-01-01) | docs, api, android | FR-9.3, FR-9.5 | 🟡 api `de51084`, android `501a7aa`; real push works 2027-01-01, phone at rest open (§7i) |
 
 **Must** = needed for the Review IV demo. **Nice** = only after every Must step works; whatever is
 not reached moves to Phase-4. Phase-2 N5 (API draft) is now deliverable 1.
@@ -111,9 +111,9 @@ consent version 5. The next item is the battery measurement. The battery result 
 - [ ] New 24-hour battery measurement with this version, method as in §7h (phone unplugged, target below 5 %)
 - [ ] Record the results in §7i and §7j, the traceability matrix (FR-9, NFR-3) and the phone versions above
 
-**After P14, to finish P9:** update the demo script, the topics for the guide, the feature map (and its PDF), the
-draft of review-4.md (test numbers: 300 unit and 153 instrumented tests in the app, 188 in the backend), the
-runbook for the demo phone and the code repos' docs. Then do the full run-through and set the tags.
+**After P14, to finish P9:** the demo script, the topics for the guide, the feature map (and its PDF), the draft of
+review-4.md and the runbook were updated on 2027-01-01. Still to do: enter the second battery result there (the
+places are marked; also the battery card of the feature map), then the full run-through and the tags.
 
 **Open questions to the team:** the answer on neck and eye strain (proposal: a break reminder only, no camera; to
 be discussed with the guide); care helper role as Must for Phase-4; who did what in Phase-3; slides yes or no.
@@ -127,7 +127,7 @@ be discussed with the guide); care helper role as Must for Phase-4; who did what
       [feature map](../idp/reviews/review-4-material/KinSync_Feature_Map.pdf),
       [topics for the guide](../idp/reviews/review-4-material/guide-topics.md) and a draft of
       [review-4.md](../idp/reviews/review-4.md) (2026-12-29)
-- [x] Live API compared with the contract: the same 12 endpoints (2026-12-29)
+- [x] Live API compared with the contract: the same 12 endpoints (2026-12-29), again with 15 on 2027-01-01
 - [x] App version `0.3.0-phase3`
 - [x] Battery result entered in §7h, the traceability matrix, the feature map and the demo script (2026-12-30)
 - [ ] Full run-through on both phones following the demo script, with times
@@ -600,7 +600,7 @@ The goal is less than 5 % a day (NFR-3).
 - [ ] Escalation shown with the elder's phone switched off
 - [x] Backups running and one restore tested before the first migration on the VM (2026-12-25)
 - [x] Each Review III observation has a recorded response in [review-3.md](../idp/reviews/review-3.md)
-- [x] API contract agrees with the live OpenAPI schema (12 endpoints, 2026-12-29)
+- [x] API contract agrees with the live OpenAPI schema (12 endpoints on 2026-12-29, 15 on 2027-01-01)
 - [ ] [traceability.md](../specs/traceability.md) and [roadmap.md](roadmap.md) updated with SHAs
 - [ ] Last active time meets AC-9 on both real phones, and the battery is measured again with it
 - [ ] Both code repos tagged `review-4` at the demoed commits

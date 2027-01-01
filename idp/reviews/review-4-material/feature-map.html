@@ -116,6 +116,8 @@ h3 { font-family: var(--font-display); font-weight: 700; font-size: 17px; margin
   .lane .grid { grid-template-columns: repeat(5, 1fr); }
   .lane.done .grid { grid-template-columns: repeat(6, 1fr); }
   section.lane { break-before: page; break-inside: avoid; zoom: .82; gap: 10px; }
+  section.lane.current { zoom: .76; }
+  .foot { zoom: .88; }
   section.lane.done { zoom: .74; }
   .card, .phase li, .box, .lane-head, .note { break-inside: avoid; }
   h3, .lane-head { break-after: avoid; }
@@ -125,7 +127,7 @@ h3 { font-family: var(--font-display); font-weight: 700; font-size: 17px; margin
 
 <div class="wrap">
   <header>
-    <div class="eyebrow">BACSE291 Innovative Design Project · VIT Chennai · AY 2026–27 · as of 30 Dec 2026</div>
+    <div class="eyebrow">BACSE291 Innovative Design Project · VIT Chennai · AY 2026–27 · as of 1 Jan 2027</div>
     <h1>KinSync Feature Map: <span>what's built, what's next</span></h1>
     <p class="lede">KinSync quietly learns an elderly person's normal phone rhythm on their own phone, and alerts family when that rhythm goes silent. Raw activity data never leaves the phone. This map shows every planned feature against the IDP review schedule.</p>
   </header>
@@ -156,8 +158,8 @@ h3 { font-family: var(--font-display); font-weight: 700; font-size: 17px; margin
       <h3>The privacy promise</h3>
       <ul>
         <li>Raw data (unlocks, app names, movement, charging) stays on the phone.</li>
-        <li>Sent to the server: the name typed in, that there was activity, and when to expect the next.</li>
-        <li>The server has no table that could hold raw activity.</li>
+        <li>Sent: the name typed in, the last sign of activity, when to expect the next, and when the phone was last used (can be switched off).</li>
+        <li>The server cannot hold raw activity and keeps no history of activity.</li>
         <li>No GPS location, ever.</li>
       </ul>
     </div>
@@ -183,7 +185,7 @@ h3 { font-family: var(--font-display); font-weight: 700; font-size: 17px; margin
 
   <!-- PHASE 3 -->
   <section class="lane current" style="--c:var(--now)">
-    <div class="lane-head"><h2>Review IV: Phase 3</h2><span class="count">15 of 15 must-haves built</span><p>25–29 Jan 2027 · learn the usual day, notice silence, tell the family</p></div>
+    <div class="lane-head"><h2>Review IV: Phase 3</h2><span class="count">18 of 18 must-haves built</span><p>25–29 Jan 2027 · learn the usual day, notice silence, tell the family</p></div>
     <p class="note"><b>Answers to Review III.</b> <b>Vacation mode:</b> built. <b>Care role</b> for medicine, water and meals: accepted in a small version, planned for Phase 4. <b>Neck and eye strain:</b> to be discussed at this review, because measuring eye distance would need the camera.</p>
 
     <h3><span class="chip must">Must-have</span> built</h3>
@@ -193,22 +195,25 @@ h3 { font-family: var(--font-display); font-weight: 700; font-size: 17px; margin
       <div class="card"><h4>Elder or caregiver</h4><p>Each phone chooses its role. Nothing is recorded on a caregiver's phone.</p><div class="meta"><span class="chip who a">Android</span><span class="req">FR-1.1</span></div></div>
       <div class="card"><h4>Pairing with a 6-digit code</h4><p>Valid for ten minutes, works once. Up to three caregivers.</p><div class="meta"><span class="chip who a">Android</span><span class="chip who b">Backend</span><span class="req">FR-1.2–1.4</span></div></div>
       <div class="card"><h4>Device registration and secure tokens</h4><p>Every phone has its own key, stored encrypted.</p><div class="meta"><span class="chip who a">Android</span><span class="chip who b">Backend</span><span class="req">NFR-4</span></div></div>
-      <div class="card"><h4>Server database</h4><p>Profiles, pairings, one next deadline, alerts. No table for raw activity.</p><div class="meta"><span class="chip who b">Backend</span><span class="req">FR-7.2</span></div></div>
-      <div class="card"><h4>Sign of activity from the phone</h4><p>Sends only that there was activity, and when to expect the next one.</p><div class="meta"><span class="chip who a">Android</span><span class="chip who b">Backend</span><span class="req">FR-7.2</span></div></div>
+      <div class="card"><h4>Server database</h4><p>Profiles, pairings, one next deadline, the newest last active time, alerts. No table for raw activity.</p><div class="meta"><span class="chip who b">Backend</span><span class="req">FR-7.2</span></div></div>
+      <div class="card"><h4>Sign of activity from the phone</h4><p>Once a day: there was activity, and when to expect the next. The server needs no more to notice silence.</p><div class="meta"><span class="chip who a">Android</span><span class="chip who b">Backend</span><span class="req">FR-7.2</span></div></div>
       <div class="card"><h4>Notices silence, even if the phone is off</h4><p>The server raises one alert when the expected time passes.</p><div class="meta"><span class="chip who b">Backend</span><span class="req">FR-4.4</span></div></div>
       <div class="card"><h4>Push alert to the family</h4><p>Says who and when, and to call or visit. No details about the elder's day.</p><div class="meta"><span class="chip who a">Android</span><span class="chip who b">Backend</span><span class="req">FR-4.5 · FR-5</span></div></div>
       <div class="card"><h4>See and resolve alerts</h4><p>Everyone connected sees who resolved it, and whether the elder is active again.</p><div class="meta"><span class="chip who a">Android</span><span class="chip who b">Backend</span><span class="req">FR-4.6 · FR-6.3</span></div></div>
       <div class="card"><h4>Vacation mode</h4><p>No question at the usual time, but 24 hours of silence is still noticed. These days do not change the usual day.</p><div class="meta"><span class="chip who a">Android</span><span class="req">FR-4.7 · Review III</span></div></div>
+      <div class="card"><h4>Last active time for the family</h4><p>When the phone was last used, about every hour. Never what was done. The elder can switch it off. It has no effect on alerts.</p><div class="meta"><span class="chip who a">Android</span><span class="chip who b">Backend</span><span class="req">FR-9</span></div></div>
+      <div class="card"><h4>"Check now"</h4><p>A caregiver asks and the elder's phone answers by itself within seconds. The elder sees who asked.</p><div class="meta"><span class="chip who a">Android</span><span class="chip who b">Backend</span><span class="req">FR-9.3 · FR-9.5</span></div></div>
+      <div class="card"><h4>"My family" opens first</h4><p>New start page with clearer texts, and the KinSync heart on both phones.</p><div class="meta"><span class="chip who a">Android</span><span class="req">NFR-6</span></div></div>
       <div class="card"><h4>Stopping disconnects the family</h4><p>Withdrawing consent deletes the elder's data on the server.</p><div class="meta"><span class="chip who a">Android</span><span class="chip who b">Backend</span><span class="req">FR-7.3</span></div></div>
       <div class="card"><h4>Consent names what is sent</h4><p>The elder is asked again whenever something is added.</p><div class="meta"><span class="chip who a">Android</span><span class="req">FR-7.1</span></div></div>
       <div class="card"><h4>Nightly database backups</h4><p>With a tested restore.</p><div class="meta"><span class="chip who b">Backend</span><span class="req">NFR-2</span></div></div>
-      <div class="card"><h4>API contract written first</h4><p>12 endpoints; the live server matches it.</p><div class="meta"><span class="chip who d">Docs</span><span class="req">Design</span></div></div>
+      <div class="card"><h4>API contract written first</h4><p>15 endpoints; the live server matches it.</p><div class="meta"><span class="chip who d">Docs</span><span class="req">Design</span></div></div>
     </div>
 
     <h3><span class="chip nice">Nice-to-have</span> and what is still open</h3>
     <div class="grid done" style="--c:var(--done)">
       <div class="card"><h4>Charging events</h4><p>Times of plugging in and unplugging. Never counted as a sign of life.</p><div class="meta"><span class="chip who a">Android</span><span class="req">FR-2.8</span></div></div>
-      <div class="card"><h4>Battery measured over 24 hours</h4><p>Android estimates about 0.1% of the battery on the demo phone; the goal is below 5% a day.</p><div class="meta"><span class="chip who a">Android</span><span class="req">NFR-3</span></div></div>
+      <div class="card"><h4>Battery measured over 24 hours</h4><p>Android estimates about 0.1% of the battery on the demo phone; the goal is below 5% a day. Being repeated with the last active time built in.</p><div class="meta"><span class="chip who a">Android</span><span class="req">NFR-3</span></div></div>
       <div class="card nicecard" style="--c:var(--now)"><h4>Full test with two phones: before the review</h4><p>Every single part has been tested. Still open: the complete chain with the elder's real phone switched off.</p><div class="meta"><span class="chip who a">Android</span><span class="chip who b">Backend</span></div></div>
     </div>
   </section>
@@ -223,7 +228,7 @@ h3 { font-family: var(--font-display); font-weight: 700; font-size: 17px; margin
       <div class="card"><h4>Last moved</h4><p>Uses the phone's low-power "significant motion" sensor and stores only the time. No step counting.</p><div class="meta"><span class="chip who a">Android</span><span class="req">FR-2.7</span></div></div>
       <div class="card"><h4>Activity: still, walking, in vehicle</h4><p>Google Activity Recognition, with a permission screen in plain language.</p><div class="meta"><span class="chip who a">Android</span><span class="req">FR-2.3</span></div></div>
       <div class="card"><h4>"My day" timeline</h4><p>All signals on one 24-hour view, with a day picker. App use grouped by each time the screen was on.</p><div class="meta"><span class="chip who a">Android</span><span class="req">FR-2.5</span></div></div>
-      <div class="card"><h4>Daily summary</h4><p>The app's main screen: first unlock, unlock count, screen time, top apps, last moved, time per activity.</p><div class="meta"><span class="chip who a">Android</span><span class="req">FR-2.5</span></div></div>
+      <div class="card"><h4>Daily summary</h4><p>First unlock, unlock count, screen time, top apps, last moved, time per activity.</p><div class="meta"><span class="chip who a">Android</span><span class="req">FR-2.5</span></div></div>
       <div class="card"><h4>Consent screen lists every signal</h4><p>The elder sees exactly what is collected before it starts.</p><div class="meta"><span class="chip who a">Android</span><span class="req">FR-7.1</span></div></div>
       <div class="card"><h4>Tests for every new collector</h4><p>At Review III: 115 logic tests, 59 database and screen tests.</p><div class="meta"><span class="chip who a">Android</span><span class="req">NFR-7</span></div></div>
       <div class="card"><h4>Feature map for the panel</h4><p>This page, updated for every review.</p><div class="meta"><span class="chip who d">Docs</span></div></div>

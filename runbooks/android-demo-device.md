@@ -1,8 +1,8 @@
 # Runbook: Prepare an Android phone for a review demo
 
-**Last verified:** 2026-10-09 — Review III build `0.2.0-phase2` (kinsync-android `84af3ea`, tag `review-3`) installed in place and the demo run-through passed
-on the demo phone; every database upgrade so far (v1 → v4) kept all data (unlock history kept
-from 2026-09-14).
+**Last verified:** 2027-01-01 — version `0.3.0-phase3` (kinsync-android `f90645e`) installed in place after steps 1
+to 3, on the demo phone and on the caregiver's phone. Every database upgrade so far (v1 → v7) kept all data
+(unlock history kept from 2026-09-14). The demo run-through for Review IV is still open.
 
 **Demo phone:** Redmi Note 13 5G, Android 15 (API 35, HyperOS), Google Play services present,
 significant-motion sensor present. It has been collecting since 2026-09-14 — **its data is the
@@ -28,14 +28,19 @@ The day before any review / Open House.
      adb -s <phone-serial> exec-out run-as com.kinsync.android cat databases/$f > $f
    done
    ```
+   Check the copy before going on: `sqlite3 kinsync.db "pragma integrity_check"` must answer `ok`. Keep the installed
+   APK as well (`adb -s <phone-serial> shell pm path com.kinsync.android`, then `adb pull`).
 3. **Build & install** the exact demo commit, updating in place:
    ```bash
    git checkout review-N            # or the commit you'll tag
    ./gradlew assembleDebug
    adb -s <phone-serial> install -r app/build/outputs/apk/debug/app-debug.apk
    ```
+   Xiaomi asks on the phone first: have it unlocked in your hand and tap "Install" at once. Without the tap the
+   command waits or fails, and the old version keeps running.
    Then **open KinSync** — an update stops monitoring until the app is opened. If the consent
-   text changed, the phone shows "KinSync has changed"; tap "I agree, continue".
+   text changed, the phone shows "KinSync has changed"; the elder reads it and taps "I agree, continue". Do this
+   **right away**: KinSync pauses until then, while the deadline on the server goes on and can cause a false alert.
    Never run `./gradlew connectedAndroidTest` with the demo phone plugged in — it uninstalls
    the app afterwards. Instrumented tests run on an emulator.
 4. **Onboard** (only on a fresh install or after "Stop monitoring"):
@@ -44,7 +49,11 @@ The day before any review / Open House.
    3. "Notice walking and resting" → "Allow" → allow "Physical activity".
    4. Battery optimization → "Allow background activity" → confirm; allow notifications (13+).
 5. **Check the screens:**
-   - "Your day so far" (the app opens on it, from Phase-3 P12 on "My family" with a button to it): first unlock, unlocks, screen time and top apps look
+   - "My family" (the app opens on it): the connected caregivers, "Expected again by", and the switch "Show my family
+     when I was last active".
+   - Caregiver's phone: "Last active …" on the elder's card; "Check now" answers within seconds. Tap it by hand: the
+     caregiver's phone (Android 16) refuses taps sent with `adb shell input`.
+   - "Your day so far" (button on "My family"): first unlock, unlocks, screen time and top apps look
      right for the day; "Last moved" and still / walking / in a vehicle are filled in (no
      "Allow physical activity" button — if there is one, tap it and allow).
    - "My day, hour by hour" (timeline): the band and the list show the day's unlocks, apps,

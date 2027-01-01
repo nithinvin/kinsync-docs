@@ -26,9 +26,9 @@ Until P13 no activity time left the phone. Since then one does: when the phone w
 
 | Risk | Control | Status |
 |---|---|---|
-| The elder does not know that the time is shared | Consent version 5 names the time, how often it is sent and who sees it; nothing is sent before the elder agrees | 🟡 P13, built |
-| The elder does not want it | Switch on "My family"; the server deletes the time and alerts keep working | 🟡 P13, built |
-| A caregiver watches the elder all day | The elder sees when each caregiver last checked; at most one check in 5 minutes | 🟡 P13, built |
+| The elder does not know that the time is shared | Consent version 5 names the time, how often it is sent and who sees it; nothing is sent before the elder agrees | ✅ P13, on both phones 2027-01-01 |
+| The elder does not want it | Switch on "My family"; the server deletes the time and alerts keep working | ✅ P13, on both phones 2027-01-01 |
+| A caregiver watches the elder all day | The elder sees when each caregiver last checked; at most one check in 5 minutes | ✅ P13, on both phones 2027-01-01 |
 | The server learns a daily pattern | Only the newest time is stored, and times are not written to the KinSync log. The server still receives every update | ✅ P11 |
 | Old times survive in backups | Backups are readable only on the VM and deleted after 14 days; switching off does not reach into them | Accepted |
 | Strangers ask for the time | Only linked caregivers; the same `404` for unknown and unlinked elders | ✅ P11 |

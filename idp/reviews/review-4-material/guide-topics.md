@@ -28,11 +28,23 @@ medicine, water and meals each day. The family sees what is done or missed.
 
 **Decision needed:** is this small version enough for Review V?
 
-## 3. Unusually long silence during the day
+## 3. Last active time (new, added by the team on 2027-01-01)
+
+**What it does** ([FR-9](../../../specs/requirements.md)): the family sees when the elder's phone was last used and
+can ask for the current time with "Check now". Until now they heard from KinSync only when something was wrong.
+
+**What it costs:** it is the first activity time that is shared with the family as a matter of course. The elder
+can switch it off, sees who asked, and the server keeps only the newest time
+([ADR-0008](../../../design/decisions/0008-share-last-active-time.md)).
+
+**Question to the guide:** is this the right balance between reassurance and privacy? Should it be switched on
+from the start, as it is now, or only after the elder turns it on?
+
+## 4. Unusually long silence during the day
 
 **Today:** KinSync expects one sign of activity each morning. If something happens after the first unlock, the
 family is told only after the next morning's deadline, which can be about a day later
-([ADR-0007](../../../design/decisions/0007-phone-computed-check-in-deadline.md), known limit).
+([ADR-0007](../../../design/decisions/0007-phone-computed-check-in-deadline.md), known limit). The last active time helps only if somebody in the family looks at it; KinSync itself does not act on it.
 
 **Idea for Phase 4:** also learn the longest usual pause during the day, and ask "Everything OK?" when it is
 clearly exceeded.
