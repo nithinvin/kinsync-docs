@@ -1,6 +1,6 @@
 # KinSync — Requirements Traceability Matrix
 
-**Last updated:** 2027-01-01 (FR-9 last active time added and on both phones; battery measured over 24 h; P5 heartbeat and withdrawal live; P6 nudge built; P7 live, first real push received; P8 vacation mode built; charging events on the demo phone)
+**Last updated:** 2027-01-02 (FR-9 last active time added and on both phones; battery measured twice over 24 h; P5 heartbeat and withdrawal live; P6 nudge built; P7 live, first real push received; P8 vacation mode built; charging events on the demo phone)
 
 Maps every requirement → planned phase → implementing module → evidence (tests / commits) →
 status. Update this file whenever a phase's work lands (see [../CLAUDE.md](../CLAUDE.md)).
@@ -47,7 +47,7 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 | FR-7.2 | Only derived signals leave device | 3 | and: Heartbeat Sync Client · api schema | No raw-activity table ([data-model](../design/data-model.md)); P5: `test_check_ins.py`, `CheckInDeadlineTest`, `HeartbeatSenderTest`; live 2026-12-28 (and `613584e`, api `f64dbc5`); last active time added to the requirement 2027-01-01, not built | 🟡 |
 | FR-7.3 | Revoke consent stops & unpairs | 1 → 3 | and: `consent/` · api | and `64e3b66` ("Stop monitoring" stops collection); P5: `test_elder_withdraws_everything`, `PairingRepositoryTest`; live 2026-12-28 (and `613584e`, api `f64dbc5`), withdrawal tried on emulators only | 🟡 |
 | FR-8.1–8.4 | Care helper role and daily checklist | 4 | and: UI · api | — | ⏳ |
-| FR-9.1 | Hourly last active time | 3 (P11, P13) | and: `lastactive/` · api: `internal/last_active.py` | P11: `test_last_active.py`; P13: `LastPhoneUseTest`, `LastActiveSenderTest`; on both phones 2027-01-01; real delay over a night open | 🟡 |
+| FR-9.1 | Hourly last active time | 3 (P11, P13) | and: `lastactive/` · api: `internal/last_active.py` | P11: `test_last_active.py`; P13: `LastPhoneUseTest`, `LastActiveSenderTest`; on both phones 2027-01-01; 19 updates in 24 h on a real phone, 2027-01-02; none while it had no network at night ([phase-3](../plan/phase-3.md) §7i); one night with network open | 🟡 |
 | FR-9.2 | Caregiver sees last active time | 3 (P11, P13) | and: `ui/pairing/` · api: `/pairings` | P11: `test_last_active.py`; P13: `KinSyncApiClientTest`, `PairingScreensTest`; both phones 2027-01-01 ([phase-3](../plan/phase-3.md) §7i) | ✅ |
 | FR-9.3 | "Check now" | 3 (P11, P13) | and · api: `internal/last_active.py`, `push.py` | P11: `test_last_active.py`, `test_push.py`; P13: `PairingViewModelsTest`; real push on both phones 2027-01-01; phone at rest or closed for hours open | 🟡 |
 | FR-9.4 | Elder switches sharing off | 3 (P11, P13) | and: `lastactive/` · api: `internal/last_active.py` | P11: `test_last_active.py`; P13: `LastActiveSenderTest`, `SharedPreferencesSharingStoreTest`; both phones 2027-01-01 ([phase-3](../plan/phase-3.md) §7i) | ✅ |
@@ -61,7 +61,7 @@ Repo short names: **api** = [kinsync-api](https://github.com/nithinvin/kinsync-a
 |---|---|---|---|
 | NFR-1 Privacy | all | Phase-1: only `GET /health` leaves device (`HealthApiClient`); Phase-2: every new signal (app use, movement, activity) stays in the on-device Room database, nothing new is sent; Phase-3: heartbeat with the next deadline (FR-7.2). Wording changed 2027-01-01 for FR-9 | 🟡 |
 | NFR-2 Reliability | 1 → 3 | Foreground service + boot receiver (and `64e3b66`); WorkManager collection + restart after app update (and `9e67926`); restart after an update and after a reboot works on Xiaomi once "Autostart" is allowed (2026-12-28), restart after Android closes the app unproven; scheduler pending | 🟡 |
-| NFR-3 Battery | 2 → 4 | 24 h on the demo phone, 2026-12-30: 0.11 % of all processor time, Android estimates 0.12 % of the battery ([phase-3](../plan/phase-3.md) §7h); one phone and one day; repeat with the last active time built in (P14) and with pilot users in Phase-4 | 🟡 |
+| NFR-3 Battery | 2 → 4 | 24 h on the demo phone, 2026-12-30: 0.11 % of all processor time, Android estimates 0.12 % of the battery ([phase-3](../plan/phase-3.md) §7h); again with the last active time, 2027-01-02: 0.24 % and 0.42 %; one phone; repeat with pilot users in Phase-4 | 🟡 |
 | NFR-4 Security | 1 → | TLS via Caddy, ufw, key-only SSH, fail2ban, unattended-upgrades (VM); HTTPS-only base URL (`BackendConfigTest`); device tokens and rate limits: api `8548b3d`, live since 2026-12-27; token encrypted on the phone (P4, and `7a67fde`, `EncryptedSessionStoreTest`) | 🟡 |
 | NFR-5 Compatibility | 1 | `minSdk 26` ([ADR-0003](../design/decisions/0003-android-min-sdk-26.md)) | ✅ |
 | NFR-6 Usability | 1 → 4 | Large-text M3 theme (and `64e3b66`) | 🟡 |

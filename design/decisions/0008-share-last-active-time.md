@@ -61,7 +61,7 @@ before the elder has agreed to it. After that, sharing is on until the elder swi
 - "Phone did not answer" has many harmless causes: no network, phone off, or Android holding the push back.
   The app shows the last known time next to it.
 - The elder's phone now needs a push address as well. The silent push carries no name and no time.
-- More messages use more battery. The measurement of 2026-12-30 (0.12 %) does not cover this and has to be
-  repeated.
+- More messages use more battery. The measurement of 2026-12-30 (0.12 %) does not cover this. Repeated on
+  2027-01-02 with the hourly update: the background work costs about the same ([phase-3 §7h](../../plan/phase-3.md)).
 - The server could later raise an alert after an unusually long silence during the day. That is not part of
   this decision; it stays a topic for Phase-4.

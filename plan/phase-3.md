@@ -35,11 +35,11 @@ next-stage readiness (2) · individual contribution (2). See
 | 12 | Must | Consent text updated: what is now sent to the backend; everyone is asked again | android | FR-7.1 | ✅ `7a67fde` |
 | 13 | Must | Tests for all of the above, and a recorded end-to-end escalation test | android, api | — | ⏳ |
 | 14 | Nice | 30-day retention for raw events (Phase-2 N3) | android | NFR-1 | ⏳ |
-| 15 | Nice | Battery measurement over 24 h (Phase-2 N4) | android, docs | NFR-3 | ✅ 24 h on the demo phone, 2026-12-30: far below the 5 % goal (§7h) |
+| 15 | Nice | Battery measurement over 24 h (Phase-2 N4) | android, docs | NFR-3 | ✅ 24 h on the first elder's phone, 2026-12-30 and again with the last active time 2027-01-02: far below the 5 % goal (§7h) |
 | 16 | Nice | Charging events (Phase-2 N1) | android | FR-2.8 | ✅ `78bdd3a`, on the demo phone since 2026-12-29 (§7h) |
 | 17 | Nice | Call activity (Phase-2 N2) | android | FR-2.8 | ⏳ |
 | 18 | Must | **Home screens**: app name and heart on both phones, "My family" opens first for the elder, clearer texts (added 2027-01-01) | android | NFR-6 | ✅ `2d7f599`, on both phones 2027-01-01 (§7j) |
-| 19 | Must | **Last active time**, sent about every hour and shown to the family; the elder can switch it off (added 2027-01-01) | docs, api, android | FR-9 except FR-9.3, FR-9.5 | 🟡 api `de51084`, android `501a7aa`, `f90645e`; on both phones 2027-01-01, delay over a night open (§7i) |
+| 19 | Must | **Last active time**, sent about every hour and shown to the family; the elder can switch it off (added 2027-01-01) | docs, api, android | FR-9 except FR-9.3, FR-9.5 | 🟡 api `de51084`, android `501a7aa`, `f90645e`; on both phones 2027-01-01; timing over a night seen 2027-01-02, one night with network open (§7i) |
 | 20 | Must | **"Check now"**: a caregiver asks, the elder's phone answers by itself; the elder sees who asked (added 2027-01-01) | docs, api, android | FR-9.3, FR-9.5 | 🟡 api `de51084`, android `501a7aa`; real push works 2027-01-01, phone at rest open (§7i) |
 
 **Must** = needed for the Review IV demo. **Nice** = only after every Must step works; whatever is
@@ -90,8 +90,8 @@ one "resolve" button. Do not cut P1 (backups), P5's consent withdrawal or the te
 
 **Next step: both phones (P14).** P10 to P13 are built, reviewed and pushed; the code to install is android
 `f90645e` (normal build, version `0.3.0-phase3`). The VM runs api `de51084` since 2027-01-01 and needs no
-change. Both phones run android `f90645e` since 2027-01-01, and the elder's phone (the demo phone) has agreed to
-consent version 5. The next item is the battery measurement. The battery result in §7h is valid only for the app without the last active time.
+change. The first elder's phone runs android `f90645e` since 2027-01-01 and has agreed to consent version 5. The
+battery measurement is done (2027-01-02, §7h). Next: "Check now" at rest and with the phone switched off.
 
 **Phones since 2027-01-01** (team decision):
 
@@ -104,7 +104,8 @@ consent version 5. The next item is the battery measurement. The battery result 
 In notes dated up to 2027-01-01, "demo phone" means the first elder's phone and "caregiver's phone" the second phone.
 Three entries (old or made by mistake) were deleted from the server on 2027-01-01, after a backup.
 
-- [ ] Second and third phone: check that they run `f90645e`; older builds have no "Check now"
+- [ ] Second and third phone: check that they run `f90645e`; older builds have no "Check now". The caregivers'
+      phones should have it (team, 2027-01-02); the second phone is still to be confirmed
 - [ ] Second phone: collects every day; "Your usual day" appears after 7 usable days (from about 2027-01-09)
 - [ ] Second phone: screen lock, battery exemption and "Autostart" are set; a real push reaches it and the third phone
 
@@ -118,17 +119,18 @@ Three entries (old or made by mistake) were deleted from the server on 2027-01-0
 - [x] Caregiver's phone: the elder's card shows the last active time; "Check now" answers through a **real**
       silent push (only imitated on the emulators so far)
 - [ ] "Check now" after KinSync on the elder's phone has been closed for hours, and in the morning after a night
-      at rest; note how late the hourly updates come
+      at rest. The timing of the hourly updates is known (§7i); the phone had no network in the night to 2027-01-02,
+      so this is still to be tried (not urgent)
 - [x] Elder's phone offline: "did not answer" after about 30 seconds, last known time stays
 - [ ] The same with the elder's phone switched off (after the battery measurement, which it would spoil)
 - [x] Sharing switched off while offline: the time disappears for the caregiver, the deadline stays
 - [x] "Priya checked …" line on the elder's phone; a second check within 5 minutes is refused with the waiting time
-- [ ] New 24-hour battery measurement with this version, method as in §7h (phone unplugged, target below 5 %)
+- [x] New 24-hour battery measurement with this version (2027-01-02, §7h): 0.42 %, target below 5 %
 - [ ] Record the results in §7i and §7j, the traceability matrix (FR-9, NFR-3) and the phone versions above
 
 **After P14, to finish P9:** the demo script, the topics for the guide, the feature map (and its PDF), the draft of
-review-4.md and the runbook were updated on 2027-01-01. Still to do: enter the second battery result there (the
-places are marked; also the battery card of the feature map), then the full run-through and the tags.
+review-4.md and the runbook were updated on 2027-01-01, and the second battery result was entered on 2027-01-02.
+Still to do: the full run-through and the tags.
 
 **Open questions to the team:** the answer on neck and eye strain (proposal: a break reminder only, no camera; to
 be discussed with the guide); care helper role as Must for Phase-4; who did what in Phase-3; slides yes or no.
@@ -509,7 +511,7 @@ locks. The counters start again when the phone is unplugged at 100 %, so KinSync
 2. Charge to 100 %, unplug, and use the phone as usual for 24 hours without charging it.
 3. Connect it to the computer and read the statistics at once (`adb shell dumpsys batterystats`).
 
-**Result**, demo phone, 2026-12-29 to 2026-12-30: 24 h 7 min without charging, on a day of heavy normal use.
+**First result**, without the last active time, demo phone, 2026-12-29 to 2026-12-30: 24 h 7 min without charging, on a day of heavy normal use.
 The goal is less than 5 % a day (NFR-3).
 
 | Measured | KinSync | Whole phone |
@@ -531,6 +533,25 @@ The goal is less than 5 % a day (NFR-3).
   measurement is to be repeated with the pilot users in Phase-4.
 - HyperOS also shows a battery capacity of "4.00 mAh" and wrong totals based on it. The numbers above do not
   use them.
+
+**Second result**, with the last active time (android `f90645e`), same phone and method, 2027-01-01 to
+2027-01-02: 24 h 14 min without charging.
+
+| Measured | First result | With the last active time |
+|---|---|---|
+| Battery level of the phone | 100 % to 5 % | 100 % to 24 % |
+| KinSync open on the screen | 3 min | 15 min |
+| Processor time of KinSync | 1 min 7 s, 0.11 % of the whole phone | 2 min 9 s, 0.24 % of the whole phone |
+| Kept the phone awake (wake locks) | 13 s | 14 s |
+| Background jobs | 72 runs, 19 s in total | 105 runs, 37 s in total |
+| Android's estimate of energy used | 5.8 mAh, 0.12 % of 4934 mAh | 21.0 mAh, 0.42 % of 4960 mAh |
+| Of that, without the screen | about 0.7 mAh | about 0.8 mAh |
+
+- The estimate is higher because KinSync was open five times as long. The work in the background, which now
+  includes the hourly update, costs almost the same as before.
+- The goal of less than 5 % is met again with a wide margin. The monitoring service ran the whole time, with no crash.
+- The phone had no network from 01:17 to 06:44, so about five hourly updates are missing from this result. The
+  limits named above apply here too.
 
 ## 7i. Last active time (deliverables 19 and 20)
 
@@ -579,8 +600,17 @@ The goal is less than 5 % a day (NFR-3).
   last known time stayed.
 - Sharing switched off while offline: once the phone was online again, the caregiver read "No last active time is
   shared". The deadline stayed. Switched on again, the time came back.
-- **Still open:** a check after KinSync has been closed for hours and after a night at rest, the real delay of
-  the hourly update, the elder's phone switched off, and the battery measurement.
+- **Hourly updates over a day and a night**, read from the phone's own statistics on 2027-01-02:
+  - The phone started the update 19 times in about 24 hours, so a little less than once an hour. Most
+    updates came 53 to 70 minutes after the one before. Some gaps were up to about 2 hours long.
+  - From 01:17 to 06:44 Wi-Fi and mobile data were off while the phone was at rest, and nothing could be sent.
+    KinSync reported about 3 seconds after the phone was unlocked and online again. What switched the network
+    off is not known, probably battery saving. The team accepts this (2027-01-02): a phone may sleep at night.
+  - For the family this means that the card can say in such a night that the phone may be off or without
+    internet, and "Check now" gets no answer. The check-in deadline is not affected.
+  - The nightly calculation of the usual day ran at 03:59, within its window, without network.
+- **Still open:** a check after KinSync has been closed for hours and after a night at rest with network, and the
+  elder's phone switched off.
 
 ## 7j. New home screens (deliverable 18)
 
@@ -666,6 +696,10 @@ The goal is less than 5 % a day (NFR-3).
 | `b0c3fd2` | 2027-01-01 | P11: server part recorded |
 | `42846b7` | 2027-01-01 | P11 deploy and P12 recorded |
 | `dccbbbb` | 2027-01-01 | P13 recorded |
+| `72898f3` | 2027-01-01 | Alarm-based jobs and steps for P14 recorded |
+| `6218daa` | 2027-01-01 | First P14 tests on both phones |
+| `61716ff` | 2027-01-01 | Review IV material updated for the last active time |
+| `c6c8901` | 2027-01-01 | New phone roles for Review IV |
 
 ### kinsync-api
 | SHA | Date | Summary |

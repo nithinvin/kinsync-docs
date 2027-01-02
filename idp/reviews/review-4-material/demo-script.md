@@ -111,9 +111,9 @@ The test version must not stay on E.
   known limit and one of the topics for the guide.
 - **Does charging the phone count as a sign of life?** No. Power can come back without a person.
 - **What if the elder forgets vacation mode?** KinSync asks "Everything OK?" first.
-- **Battery?** We measured 24 hours on the elder's phone that has data since September. KinSync used about 1 minute of processor time, 0.1 % of
-  the phone's total. Android estimates 0.12 % of the battery; our goal is below 5 %. That was before the last
-  active time was added. _(Replace with the result of the second measurement, 2027-01-01 to 02.)_ It is one
+- **Battery?** We measured 24 hours on the elder's phone that has data since September. KinSync used about 2 minutes of processor time, 0.24 % of
+  the phone's total. Android estimates 0.42 % of the battery; our goal is below 5 %. Almost all of it is the screen
+  during the 15 minutes in which KinSync was open. It is one
   phone and one day, and work that Google Play services does for KinSync is not included, so we will repeat it with the
   pilot users ([phase-3 §7h](../../../plan/phase-3.md)).
 - **Who did what?** Android app: Sri Hasini Chowdhary G. Backend, server and documents: Nithin
